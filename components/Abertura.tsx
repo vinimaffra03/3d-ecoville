@@ -24,7 +24,7 @@ export function Abertura() {
       <Filamento />
       <div className="abre-texto">
         <p className="pra mono">Sob medida pra <TextoGirando palavras={PRA} /></p>
-        <SplitText className="tit" texto="Peça que não tem na loja, impressa pra você" />
+        <SplitText className="tit" texto="Impressão 3D em Curitiba, peça que não tem na loja" />
         <p>Porta-lata que parece cartucho, chaveiro com o seu logo, porta-medalhas e peça de carro. Você conta o que precisa e a gente imprime em 3D, camada por camada.</p>
         <div className="acoes">
           <Magnet><a className="botao" href={linkZap("Oi! Vim pelo site da 3D Ecoville e quero um orçamento.")} target="_blank" rel="noopener">Pedir no WhatsApp</a></Magnet>

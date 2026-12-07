@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CONTATO, linkZap } from "@/data/contato";
 import { Envelope, IconeWhats } from "./Icones";
 
@@ -24,15 +25,16 @@ export function Rodape() {
   return (
     <footer className="rodape-site">
       <div className="rod-marca">
-        <img src="/img/logo.png" alt="" width={56} height={56} />
+        <img src="/img/logo.png" alt="3D Ecoville" width={56} height={56} />
         <div>
           <b>3D Ecoville</b>
-          <span>Peças impressas em 3D, sob medida.</span>
+          <span>Impressão 3D em Curitiba, sob medida.</span>
+          <Link className="rod-local" href="/impressao-3d-curitiba">Impressão 3D em Curitiba</Link>
           <span className="mono rod-gcode">; feito camada por camada</span>
         </div>
       </div>
       <div className="rod-bloco">
-        <span className="rod-rot mono">Fábrica e loja</span>
+        <span className="rod-rot mono">Fábrica no Ecoville · retirada combinada</span>
         <address>{CONTATO.endereco.split(" · ").map((l) => <span key={l}>{l}</span>)}</address>
         <a className="rod-link" href={CONTATO.mapa} target="_blank" rel="noopener"><IconeMapa />Ver no mapa</a>
       </div>

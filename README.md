@@ -59,3 +59,11 @@ Impressão 3D: a peça da abertura imprime com pórtico, cabeçote e contador de
 Redes: relatório do Instagram em `docs/social/relatorio-instagram-2026-12.md`.
 
 O Gallery e o Showcase do Motion+ são pagos: aqui o formato foi refeito com código próprio, sem copiar o código deles.
+
+## Página de produto e SEO (07/12/2026)
+
+- **Página de cada produto** em `/produtos/<id>` (formato de vitrine: galeria com lupa e tela cheia, tags, caixa de compra e barra fixa no celular). Os dados vêm de `data/produtos.ts`, que hoje tem **dados de exemplo** (medidas, material, descrição) marcados com `mock: true`; troque `ficha()` pela busca no CRM da 3D Ecoville quando ele existir. Enquanto for exemplo, a página avisa "Medidas e material de exemplo".
+- **Fotos protegidas**: sem clique direito, sem arrastar e sem "salvar imagem" no toque longo. Print de tela nenhum site consegue impedir. Para o zoom ficar nítido, mande fotos com pelo menos 2000 px no lado maior.
+- **Preço**: "Sob consulta" até o produto ter `preco`. Sem nota, "vendidos" ou desconto inventados.
+- **SEO**: endereço do site em `data/site.ts` (`SITE_URL`; para trocar de domínio, mude só ali e faça o 301 na Vercel). `GOOGLE_VERIFICACAO` recebe o código da tag HTML do Search Console. `robots.txt`, `sitemap.xml`, imagem de compartilhamento (`app/opengraph-image.tsx`) e dados estruturados (`components/JsonLd.tsx`: empresa com área de atendimento, sem rua, e produto sem preço) saem sozinhos. Página local: `/impressao-3d-curitiba`.
+- **Telefone e WhatsApp**: (41) 99510-8070, em `data/contato.ts`.

@@ -1,0 +1,134 @@
+"use client";
+import { motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { CONTATO, FRETE_GRATIS, PARCELAS, linkZap } from "@/data/contato";
+import type { Ficha } from "@/data/produtos";
+import { Caminhao } from "./Icones";
+
+// Bloco de compra no formato do Mercado Livre: tags verdes, preço, parcelas, cor, quantidade e os dois botões.
+// Só fatos: sem nota, "vendidos", "mais vendido", desconto ou prazo inventados.
+const reais = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function lerFavs(): string[] {
+  try { return JSON.parse(localStorage.getItem("eco-favoritos") ?? "[]"); } catch { return []; }
+}
+
+const Ico = {
+  cartao: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 15h4" /></svg>,
+  camadas: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 8.5 12 13l9-4.5L12 4zM3 12.5 12 17l9-4.5M3 16.5 12 21l9-4.5" /></svg>,
+  logo: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3z" /></svg>,
+  conversa: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" /></svg>,
+  local: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>,
+};
+
+export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; h: number } }) {
+  const calmo = useReducedMotion();
+  const [cor, setCor] = useState(0);
+  const [qtd, setQtd] = useState(1);
+  const [fav, setFav] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => { setFav(lerFavs().includes(f.id)); }, [f.id]);
+
+  const corNome = f.cores[cor]?.nome;
+  const resumo = `${f.titulo}${corNome ? ` · Cor: ${corNome}` : ""} · Quantidade: ${qtd}`;
+  const comprar = linkZap(`Oi! Quero comprar pelo site da 3D Ecoville: ${resumo}. Pode me passar o valor e o link de pagamento?`);
+  const pedir = linkZap(f.personalizavel ? `Oi! Quero o ${f.titulo} com o meu logo (${qtd} un.). Vou mandar a arte por aqui.` : `Oi! Tenho uma dúvida sobre o ${f.titulo}.`);
+  const parcela = f.preco && PARCELAS.max > 1 ? f.preco / PARCELAS.max : null;
+
+  const alternaFav = () => {
+    const novo = !fav;
+    setFav(novo);
+    try {
+      const l = lerFavs().filter((x) => x !== f.id);
+      localStorage.setItem("eco-favoritos", JSON.stringify(novo ? [...l, f.id] : l));
+    } catch { /* sem armazenamento */ }
+  };
+  const compartilha = async () => {
+    try { await navigator.clipboard.writeText(location.href); setCopiado(true); setTimeout(() => setCopiado(false), 2200); } catch { /* sem área de transferência */ }
+  };
+
+  const preco = f.preco ? (
+    <div className="cp-preco"><span className="cp-valor">R$ {reais(f.preco)}</span></div>
+  ) : (
+    <div className="cp-preco"><span className="cp-valor consulta">Sob consulta</span><span className="cp-sub">Orçamento na hora pelo WhatsApp</span></div>
+  );
+  const linhaParcela = PARCELAS.max > 1 ? <p className="cp-parcela">em até {PARCELAS.max}x{parcela ? ` de R$ ${reais(parcela)}` : ""} {PARCELAS.semJuros ? "sem juros" : "no cartão de crédito"}</p> : null;
+
+  return (
+    <>
+      <div className="cp-info">
+        <div className="cp-linha-topo">
+          <span className="cp-estado">Novo <i>|</i> Feito sob encomenda</span>
+          <div className="cp-acoes">
+            <button type="button" className="cp-ico-bot" onClick={compartilha} aria-label="Copiar o link deste produto">{copiado ? "Link copiado" : "Compartilhar"}</button>
+            <motion.button type="button" className="cp-fav" aria-pressed={fav} aria-label={fav ? "Tirar dos favoritos" : "Guardar nos favoritos"} onClick={alternaFav} whileTap={calmo ? undefined : { scale: 0.8 }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={fav ? "currentColor" : "none"} /></svg>
+            </motion.button>
+          </div>
+        </div>
+        <div className="cp-tags">
+          <span className="tag-verde">FEITO EM CURITIBA</span>
+          {f.personalizavel ? <span className="tag-latao">COM O SEU LOGO</span> : null}
+          <span className="cp-cat">Impressão 3D sob medida</span>
+        </div>
+        <h1 className="cp-titulo">{f.titulo}</h1>
+        <p className="cp-chamada">{f.chamada}</p>
+        {preco}
+        {linhaParcela}
+        <a className="cp-link" href="#pagamento">Ver os meios de pagamento</a>
+
+        {f.cores.length ? (
+          <div className="cp-cores">
+            <p>Cor: <b>{corNome}</b></p>
+            <div className="cp-cores-ops" role="radiogroup" aria-label="Cor">
+              {f.cores.map((c, k) => (
+                <button key={c.nome} type="button" role="radio" aria-checked={k === cor} aria-label={c.nome} className="cp-cor" onClick={() => setCor(k)} style={{ background: c.hex }}>
+                  <Image src={foto.src} alt="" width={foto.w} height={foto.h} sizes="44px" draggable={false} />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <h2 className="cp-h">O que você precisa saber sobre este produto</h2>
+        <ul className="cp-destaques">{f.destaques.map((d) => <li key={d}>{d}</li>)}</ul>
+        <a className="cp-link" href="#caracteristicas">Ver características</a>
+      </div>
+
+      <aside className="cp-caixa" aria-label="Comprar">
+        {FRETE_GRATIS ? <span className="tag-verde grande"><Caminhao />FRETE GRÁTIS</span> : null}
+        <p className="cp-verde">Entrega combinada pelo WhatsApp</p>
+        <p className="cp-cinza">ou retirada combinada no Ecoville, Curitiba</p>
+        <div className="cp-sep" />
+        <p className="cp-forte">Feito sob encomenda</p>
+        <p className="cp-cinza">A gente imprime depois do pedido, na cor que você escolher.</p>
+        <label className="cp-qtd">
+          Quantidade:
+          <select value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
+            {Array.from({ length: 10 }, (_, k) => <option key={k + 1} value={k + 1}>{k + 1} {k ? "unidades" : "unidade"}</option>)}
+          </select>
+        </label>
+        <p className="cp-cinza peq">Mais de 10? Preço de lote no WhatsApp.</p>
+        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener">Comprar agora</a>
+        <a className="cp-pedir" href={pedir} target="_blank" rel="noopener">{f.personalizavel ? "Mandar meu logo no WhatsApp" : "Tirar dúvida no WhatsApp"}</a>
+        <p className="cp-cinza peq centro">Você confirma cor, valor e entrega no WhatsApp e recebe o link de pagamento.</p>
+        <div className="cp-sep" />
+        <p className="cp-vendedor">Vendido por <a href={CONTATO.instagram} target="_blank" rel="noopener">3D Ecoville</a></p>
+        <p className="cp-cinza peq">Fábrica em Curitiba - PR · {CONTATO.arroba}</p>
+        <ul className="cp-confianca">
+          {PARCELAS.max > 1 ? <li>{Ico.cartao}<span><b>Em até {PARCELAS.max}x</b> no cartão de crédito.</span></li> : null}
+          <li>{Ico.camadas}<span><b>Impresso aqui</b>, camada por camada, na hora do seu pedido.</span></li>
+          {f.personalizavel ? <li>{Ico.logo}<span><b>Personalize</b> com o seu logo, nome ou time.</span></li> : null}
+          <li>{Ico.conversa}<span><b>Fala direto</b> com quem imprime, sem robô.</span></li>
+        </ul>
+        {f.mock ? <p className="cp-mock">Medidas e material de exemplo: confirmamos tudo no pedido.</p> : null}
+      </aside>
+
+      <div className="cp-barra" aria-hidden="false">
+        <div><b>{f.preco ? `R$ ${reais(f.preco)}` : "Sob consulta"}</b>{PARCELAS.max > 1 ? <span>em até {PARCELAS.max}x no cartão</span> : null}</div>
+        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener">Comprar agora</a>
+      </div>
+    </>
+  );
+}

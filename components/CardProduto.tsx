@@ -1,8 +1,9 @@
 "use client";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FRETE_GRATIS, PARCELAS, linkZap } from "@/data/contato";
+import { FRETE_GRATIS, PARCELAS } from "@/data/contato";
 import type { Peca } from "@/data/pecas";
 import { Caminhao } from "./Icones";
 
@@ -60,13 +61,13 @@ export function CardProduto({ p }: { p: Peca }) {
       whileHover={calmo ? undefined : { y: -6 }}
     >
       <div className="foto-card">
-        <Image src={p.foto} alt="" width={p.w} height={p.h} sizes="(max-width: 860px) 45vw, 300px" />
+        <Image src={p.foto} alt={`${p.nome}, peça impressa em 3D`} width={p.w} height={p.h} sizes="(max-width: 860px) 45vw, 300px" draggable={false} />
       </div>
       <motion.button type="button" className="favorito" aria-pressed={fav} aria-label={fav ? `Tirar ${p.curto} dos favoritos` : `Guardar ${p.curto} nos favoritos`} onClick={alterna} whileTap={calmo ? undefined : { scale: 0.8 }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><motion.path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" animate={fav && !calmo ? { scale: [1, 1.3, 1] } : { scale: 1 }} style={{ originX: "50%", originY: "50%" }} /></svg>
       </motion.button>
       <div className="corpo">
-        <h3 className="t"><a className="estica" href={linkZap(`Oi! Quero saber mais da peça: ${p.nome}.`)} target="_blank" rel="noopener">{p.nome}</a></h3>
+        <h3 className="t"><Link className="estica" href={`/produtos/${p.id}`}>{p.nome}</Link></h3>
         <span className="marca">Por 3D Ecoville</span>
         {p.preco ? (
           <span className="preco">R$ {inteiro.toLocaleString("pt-BR")}{centavos ? <small>{String(centavos).padStart(2, "0")}</small> : null}</span>
@@ -75,7 +76,7 @@ export function CardProduto({ p }: { p: Peca }) {
         )}
         {linhaParcela ? <span className={`parcela${PARCELAS.semJuros ? " sem-juros" : ""}`}>{linhaParcela}</span> : null}
         {FRETE_GRATIS ? <span className="selo"><Caminhao />Frete grátis</span> : null}
-        <span className="acao">Pedir no WhatsApp →</span>
+        <span className="acao">Ver detalhes e comprar →</span>
       </div>
     </motion.article>
     </div>

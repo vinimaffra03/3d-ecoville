@@ -1,14 +1,17 @@
 // Contato e regras de venda. Mude aqui e o site inteiro acompanha.
 export const CONTATO = {
   marca: "3D Ecoville",
-  /** só números, com DDI e DDD (pedido do dono: o mesmo WhatsApp do suporte do Viaja Bem, 07/12/2026) */
-  whatsapp: "5511987837177",
-  telefone: "(11) 98783-7177",
+  /** só números, com DDI e DDD. Número de Curitiba (pedido do dono, 07/12/2026): o mesmo no site, no Google e no Instagram. */
+  whatsapp: "5541995108070",
+  telefone: "(41) 99510-8070",
+  telefoneIntl: "+55 41 99510-8070",
   /** provisório: trocar pelo e-mail real */
   email: "example@example.com",
   instagram: "https://www.instagram.com/3d_ecoville/",
   arroba: "@3d_ecoville",
-  /** fábrica, loja e sede (pedido do dono, 07/12/2026) */
+  /** fábrica e sede (pedido do dono, 07/12/2026). Não recebe cliente: retirada combinada. */
+  bairro: "Mossunguê (Ecoville)",
+  cep: "81200-180",
   endereco: "R. Artur Bailo · Mossunguê, Curitiba - PR · 81200-180",
   mapa: "https://www.google.com/maps/search/?api=1&query=R.+Artur+Bailo%2C+Mossungu%C3%AA%2C+Curitiba+-+PR%2C+81200-180",
 };
