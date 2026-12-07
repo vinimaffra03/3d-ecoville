@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Ecoville · peças impressas em 3D</title>
+<meta name="description" content="Porta-lata que parece cartucho, chaveiro com o seu logo, porta-medalhas e peça sob medida. Impressos em 3D pela 3D Ecoville. Orçamento pelo WhatsApp.">
+<meta property="og:title" content="3D Ecoville · peças impressas em 3D">
+<meta property="og:description" content="Peça que não tem na loja, impressa pra você. Orçamento pelo WhatsApp.">
+<meta property="og:image" content="img/pecas/cartucheira.webp">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="pag">
+
+<header>
+  <a class="m" href="#"><img src="img/logo.png" alt="">3D Ecoville</a>
+  <nav aria-label="Seções"><a href="#pecas">Peças</a><a href="#acha">Achar peça</a><a href="#ideia">Sob medida</a><a href="#praquem">Pra quem</a></nav>
+  <a class="botao zap" data-msg="Oi! Vim pelo site da 3D Ecoville e quero um orçamento." href="#pedir">WhatsApp</a>
+</header>
+
+<!-- 1 · abertura -->
+<section class="abre">
+  <div>
+    <h1 class="tit">Peça que não tem na loja, impressa pra você</h1>
+    <p>Porta-lata que parece cartucho, chaveiro com o seu logo, porta-medalhas e peça de carro. Você conta o que precisa e a gente imprime em 3D, camada por camada.</p>
+    <div class="acoes"><a class="botao zap" data-msg="Oi! Vim pelo site da 3D Ecoville e quero um orçamento." href="#pedir">Pedir no WhatsApp</a><a class="botao contorno" href="#pecas">Ver as peças</a></div>
+  </div>
+  <div class="palco">
+    <div class="disco"><img class="peca-img" src="img/pecas/cartucheira.webp" alt="Cartucheira vermelha e dourada, porta-lata em forma de cartucho" width="262" height="900"></div>
+  </div>
+  <div class="nums">
+    <div class="numero"><b>350 ml</b><span>a lata slim da Cartucheira</span></div>
+    <div class="numero"><b>2 cores</b><span>numa peça só</span></div>
+    <div class="numero"><b>Seu logo</b><span>no chaveiro, na tampa, no caneco</span></div>
+  </div>
+</section>
+
+<!-- 2 · peças da bancada -->
+<h2 class="sec" id="pecas">Peças da bancada</h2>
+<div class="port">
+  <a class="cartao duas ver" href="#vitrine" data-ir="cartucheira">
+    <ul class="attrs"><li><i data-ico="lata"></i>Lata slim de 350 ml</li><li><i data-ico="cores"></i>Vermelho e amarelo ou preto e prata</li></ul>
+    <div class="disco"><img class="peca-img" src="img/pecas/cartucheira.webp" alt="" loading="lazy"></div>
+    <span class="pilula">Churrasco</span><span class="pe">Cartucheira</span>
+  </a>
+  <a class="cartao duas pre" href="#vitrine" data-ir="porta-medalhas">
+    <ul class="attrs"><li><i data-ico="camadas"></i>Segura a medalha com a fita</li><li><i data-ico="regua"></i>Moldura sextavada</li></ul>
+    <div class="disco"><img class="peca-img larga" src="img/pecas/porta-medalhas.webp" alt="" loading="lazy"></div>
+    <span class="pilula">Corrida e pedal</span><span class="pe">Porta-medalhas</span>
+  </a>
+  <a class="cartao duas luz" href="#vitrine" data-ir="porta-latas">
+    <ul class="attrs"><li><i data-ico="alca"></i>Com alça, formato de caneco</li><li><i data-ico="logo"></i>Logo em relevo</li></ul>
+    <div class="disco claro"><img class="peca-img media" src="img/pecas/caneco.webp" alt="" loading="lazy"></div>
+    <span class="pilula">Presente</span><span class="pe">Porta-latas</span>
+  </a>
+</div>
+
+<!-- 3 · ache a peça -->
+<section class="acha" id="acha">
+  <div><h2>Ache a peça certa pro que você precisa</h2><p>Escolhe a ocasião e a gente mostra o que já imprimiu pra ela. Não achou? Manda a ideia.</p></div>
+  <div class="seletor">
+    <span class="rot" id="rot-ocasiao">Preciso de uma peça pra…</span>
+    <div class="ops" role="group" aria-labelledby="rot-ocasiao">
+      <button aria-pressed="true" data-r="Cartucheira · porta-latas com alça" data-ir="cartucheira">Churrasco</button>
+      <button aria-pressed="false" data-r="Porta-medalhas" data-ir="porta-medalhas">Corrida e pedal</button>
+      <button aria-pressed="false" data-r="Porta-lata de carro · tampa com logo" data-ir="porta-lata-carro">Carro</button>
+      <button aria-pressed="false" data-r="Chaveiro com o seu logo" data-ir="chaveiro-logo">Empresa e time</button>
+      <button aria-pressed="false" data-r="Chaveiro taça · caixinhas" data-ir="chaveiro-taca">Futebol</button>
+      <button aria-pressed="false" data-r="Cartucheira · chaveiro com logo · porta-medalhas" data-ir="chaveiro-logo">Presente</button>
+    </div>
+    <div class="res"><span id="resposta" aria-live="polite">Cartucheira · porta-latas com alça</span><a class="botao" id="ver-peca" href="#vitrine" data-ir="cartucheira">Ver</a></div>
+  </div>
+</section>
+
+<!-- 4 · vitrine: a do meio é maior; setas, clique na peça do lado ou teclado giram a fila -->
+<section class="vitrine" id="vitrine" aria-roledescription="carrossel" aria-label="Peças que já saíram da impressora">
+  <h2 class="sec">Saíram da impressora</h2>
+  <div class="trilho">
+    <div class="item" data-id="chaveiro-taca" data-nome="Chaveiro taça" data-desc="Taça em miniatura, dourada, com a base em verde e amarelo."><div class="disco claro"><img class="peca-img media" src="img/pecas/chaveiro-taca.webp" alt="Chaveiro em forma de taça dourada" loading="lazy"></div><b>Chaveiro taça</b></div>
+    <div class="item" data-id="porta-latas" data-nome="Porta-latas com alça" data-desc="Em formato de caneco, com o logo em relevo. Pra lata de 310 a 350 ml."><div class="disco claro"><img class="peca-img media" src="img/pecas/caneco.webp" alt="Porta-latas creme em formato de caneco com logo em relevo" loading="lazy"></div><b>Porta-latas</b></div>
+    <div class="item" data-id="porta-medalhas" data-nome="Porta-medalhas" data-desc="Moldura sextavada que segura a medalha junto com a fita. Tira a medalha da gaveta."><div class="disco claro"><img class="peca-img larga" src="img/pecas/porta-medalhas.webp" alt="Porta-medalhas sextavado preto com uma medalha de ciclismo" loading="lazy"></div><b>Porta-medalhas</b></div>
+    <div class="item" data-id="chaveiro-logo" data-nome="Chaveiro com logo" data-desc="Em duas cores, com o logo do time, da empresa ou da turma em relevo. Você manda a arte e a gente imprime."><div class="disco claro"><img class="peca-img media" src="img/pecas/chaveiro-logo.webp" alt="Chaveiro preto e amarelo com logo em relevo" loading="lazy"></div><b>Chaveiro com logo</b></div>
+    <div class="item" data-id="cartucheira" data-nome="Cartucheira" data-desc="Porta-lata que parece cartucho, pra lata slim de 350 ml. Vermelho e amarelo ou preto e prata."><div class="disco claro"><img class="peca-img" src="img/pecas/cartucheira.webp" alt="Cartucheira vermelha e dourada" loading="lazy"></div><b>Cartucheira</b></div>
+    <div class="item" data-id="porta-lata-carro" data-nome="Porta-lata de carro" data-desc="Prende na saída de ar e segura a lata do lado do motorista."><div class="disco claro"><img class="peca-img media" src="img/pecas/porta-lata-carro.webp" alt="Suporte preto de lata preso numa saída de ar" loading="lazy"></div><b>Porta-lata de carro</b></div>
+    <div class="item" data-id="tampa" data-nome="Tampa com logo" data-desc="Tampa redonda sob medida, com o logo gravado em relevo."><div class="disco claro"><img class="peca-img larga" src="img/pecas/tampas.webp" alt="Duas tampas pretas redondas com logo em relevo" loading="lazy"></div><b>Tampa com logo</b></div>
+    <div class="item" data-id="caixinhas" data-nome="Caixinhas" data-desc="Caixinha com tampa e detalhe dourado, em 5 cores: vermelho, branco, verde, preto e azul."><div class="disco claro"><img class="peca-img larga" src="img/pecas/caixinhas.webp" alt="Cinco caixinhas coloridas lado a lado" loading="lazy"></div><b>Caixinhas</b></div>
+  </div>
+  <div class="info" aria-live="polite"><b>Cartucheira</b><p>Porta-lata que parece cartucho, pra lata slim de 350 ml. Vermelho e amarelo ou preto e prata.</p></div>
+  <div class="navega"><button class="seta" aria-label="Peça anterior">←</button><a class="botao zap" id="pedir-peca" data-msg="Oi! Quero um orçamento da Cartucheira." href="#pedir">Pedir essa peça</a><button class="seta" aria-label="Próxima peça">→</button></div>
+</section>
+
+<!-- 5 · manda a ideia (seção do modelo B) -->
+<section class="ideia" id="ideia">
+  <div class="dentro">
+    <h2 class="tit">Manda a ideia. A gente imprime.</h2>
+    <p class="sub">Peça de carro que não fabricam mais, luminária, brinde de empresa. Manda foto, desenho ou medida.</p>
+    <a class="botao claro chama zap" data-msg="Oi! Tenho uma ideia de peça pra imprimir." href="#pedir">Mandar a ideia</a>
+    <div class="r r1"><div class="redonda"><img src="img/fotos/turbo.jpg" alt="Luminária em forma de turbina" loading="lazy"></div><div data-circulo="LUMINÁRIA TURBO · " data-r="115" data-rot="-40"></div></div>
+    <div class="r r2"><div class="redonda"><img src="img/fotos/farol.jpg" alt="Peça de farol de carro impressa" loading="lazy" style="object-position:75% 50%"></div><div data-circulo="PEÇA DE CARRO, DO JEITO DO CLIENTE · " data-r="140" data-rot="-60"></div></div>
+    <div class="r r3"><div class="disco"><img class="peca-img larga" src="img/pecas/tampas.webp" alt="Tampas com logo" loading="lazy"></div><div data-circulo="TAMPA COM O LOGO DA EQUIPE · " data-r="125" data-rot="-50"></div></div>
+    <div class="r r4"><div class="redonda"><img src="img/fotos/espiral-mao.jpg" alt="Espiral impressa na mão" loading="lazy"></div><div data-circulo="ESPIRAL, A DA SESSÃO ASMR · " data-r="110" data-rot="-30"></div></div>
+  </div>
+</section>
+
+<!-- 6 · como funciona -->
+<h2 class="sec">Como a gente trabalha</h2>
+<div class="como">
+  <div class="passo"><span class="n">01</span><h3>Você conta</h3><p>Pelo WhatsApp: a peça, a cor e o logo, ou uma foto do que quer.</p></div>
+  <div class="passo"><span class="n">02</span><h3>A gente imprime</h3><p>Camada por camada, na cor que você escolheu.</p></div>
+  <div class="passo"><span class="n">03</span><h3>Combina a entrega</h3><p>Preço e prazo vêm na conversa, antes de começar.</p></div>
+</div>
+
+<!-- 7 · pra quem -->
+<h2 class="sec" id="praquem">Pra quem é</h2>
+<div class="usos">
+  <div class="foto"><img src="img/fotos/dono.jpg" alt="Homem segurando a Cartucheira com uma lata" loading="lazy" style="object-position:30% 40%"><b>Churrasco</b></div>
+  <div class="foto peca"><img src="img/pecas/porta-medalhas.webp" alt="Porta-medalhas" loading="lazy"><b>Corrida e pedal</b></div>
+  <div class="foto"><img src="img/fotos/peca-carro.jpg" alt="Peça de carro impressa" loading="lazy"><b>Carro</b></div>
+</div>
+
+<!-- 8 · chamada -->
+<section class="fim" id="pedir">
+  <div><h2 class="tit">Chama no WhatsApp</h2><p>Orçamento pela conversa: peça, cor, preço e prazo.</p></div>
+  <a class="botao zap" data-msg="Oi! Vim pelo site da 3D Ecoville e quero um orçamento." href="#pedir">Pedir orçamento</a>
+</section>
+
+<footer><span>3D Ecoville · peças impressas em 3D</span><span id="contato"></span></footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>
