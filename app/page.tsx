@@ -6,11 +6,11 @@ import { GradeProdutos } from "@/components/GradeProdutos";
 import { Helix } from "@/components/Helix";
 import { Ideia } from "@/components/Ideia";
 import { Magnet } from "@/components/Magnet";
-import { ScrollVelocity } from "@/components/ScrollVelocity";
+import { FioPalavras } from "@/components/FioPalavras";
 import { Showcase } from "@/components/Showcase";
 import { TituloImpresso } from "@/components/TituloImpresso";
 import { linkZap } from "@/data/contato";
-import { PECAS } from "@/data/pecas";
+import { OCASIOES, PECAS } from "@/data/pecas";
 
 export default function Inicio() {
   return (
@@ -40,7 +40,10 @@ export default function Inicio() {
         <GradeProdutos pecas={PECAS.slice(0, 4)} filtros={false} />
       </section>
 
-      <ScrollVelocity textos={["Impresso camada por camada · Sob medida · Com o seu logo · ", "Churrasco · Corrida · Carro · Empresa · Futebol · Presente · "]} />
+      <FioPalavras
+        principal={OCASIOES.map((o) => ({ t: o.nome, href: `/produtos?f=${o.id}` }))}
+        apoio={[{ t: "Impresso camada por camada" }, { t: "Sob medida" }, { t: "Com o seu logo" }, { t: "Feito em Curitiba" }]}
+      />
 
       <section className="fim" id="pedir">
         <div><h2 className="tit">Chama no WhatsApp</h2><p>Orçamento pela conversa: peça, cor, preço e prazo.</p></div>

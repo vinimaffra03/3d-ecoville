@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OCASIOES, type Ocasiao, type Peca } from "@/data/pecas";
 import { CardProduto } from "./CardProduto";
 
@@ -8,6 +8,12 @@ import { CardProduto } from "./CardProduto";
 export function GradeProdutos({ pecas, filtros = true }: { pecas: Peca[]; filtros?: boolean }) {
   const calmo = useReducedMotion();
   const [oc, setOc] = useState<Ocasiao | "todas">("todas");
+  // /produtos?f=carro já abre filtrado (os links do fio de palavras da home).
+  useEffect(() => {
+    if (!filtros) return;
+    const f = new URLSearchParams(location.search).get("f");
+    if (f && OCASIOES.some((o) => o.id === f)) setOc(f as Ocasiao);
+  }, [filtros]);
   const lista = oc === "todas" ? pecas : pecas.filter((p) => p.ocasioes.includes(oc));
   const ops = [{ id: "todas" as const, nome: "Todas" }, ...OCASIOES.filter((o) => pecas.some((p) => p.ocasioes.includes(o.id)))];
   return (

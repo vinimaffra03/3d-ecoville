@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; }
 .nums { position: absolute; right: 0; bottom: 0; display: flex; gap: 10px; padding: 12px 0 0 12px; background: var(--fundo); border-top-left-radius: var(--raio); }
 .numero { background: var(--cartao); color: var(--tinta); border-radius: 20px; padding: 20px 22px; width: 170px; }
 .numero b { display: block; font-family: var(--f-titulo), sans-serif; font-weight: 700; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
-.numero span { display: block; margin-top: 8px; font-size: 13px; color: var(--cinza); }
+.numero > span { display: block; margin-top: 8px; font-size: 13px; color: var(--cinza); }
 
 /* bancada: showcase em slide */
 .bancada { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
@@ -180,10 +180,6 @@ button { font: inherit; color: inherit; }
 .passo p { margin-top: 8px; color: var(--cinza); }
 
 /* faixa que acelera com a rolagem */
-.velocidade { margin: 56px -20px 0; overflow: hidden; display: grid; gap: 6px; }
-.velocidade .linha { display: flex; white-space: nowrap; font-family: var(--f-titulo), sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(34px, 5vw, 72px); line-height: 1; letter-spacing: -.02em; }
-.velocidade .linha span { padding-right: .5em; }
-.velocidade .linha.vazada { color: transparent; -webkit-text-stroke: 1.5px var(--verde-texto); }
 
 /* fim */
 .fim { margin-top: 20px; background: var(--painel); color: #fff; border-radius: var(--raio); padding: 56px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -391,7 +387,7 @@ button { font: inherit; color: inherit; }
   .abre { grid-template-columns: 1fr; padding: 36px 22px 24px; gap: 20px; min-height: 0; }
   .abre .palco { width: 78%; margin: 30px auto 10px; }
   .nums { position: static; padding: 0; background: none; }
-  .numero { width: auto; flex: 1; padding: 14px 12px; } .numero b { font-size: 24px; white-space: nowrap; } .numero span { font-size: 12px; }
+  .numero { width: auto; flex: 1; padding: 14px 12px; } .numero b { font-size: 24px; white-space: nowrap; } .numero > span { font-size: 12px; }
   .bancada { grid-template-columns: minmax(0, 1fr); } .bancada > * { min-width: 0; }
   .palco-show { height: 480px; }
   .palco-show { height: 560px; }
@@ -419,7 +415,6 @@ button { font: inherit; color: inherit; }
   .rodas { display: flex; width: 100%; gap: 44px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 36px 48px 30px; scrollbar-width: none; }
   .rodas::-webkit-scrollbar { display: none; }
   .ideia .r { position: relative; inset: auto; flex: 0 0 210px; width: 210px; height: 210px; scroll-snap-align: center; }
-  .velocidade { margin: 40px -12px 0; }
   .fim { padding: 36px 22px; }
   .grade-prod { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .card .corpo { padding: 12px; } .card .preco { font-size: 22px; } .card .t { font-size: 14px; }
@@ -427,4 +422,64 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .disco .aro, .circulo-txt { animation: none; }
+}
+
+/* ===== animações no formato do 21st.dev (código próprio) ===== */
+/* contador de tambor: só a última casa gira; a luz fica parada na janela */
+.tambor { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.tambor-janela { display: inline-flex; gap: .05em; }
+.tambor-roda { position: relative; display: inline-block; height: 1.1em; line-height: 1.1em; overflow: hidden; padding: 0 .05em; border-radius: .14em; background: color-mix(in srgb, currentColor 9%, transparent); vertical-align: bottom; }
+.tambor-roda::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,.26), transparent 32%, transparent 68%, rgba(0,0,0,.26)); }
+.tambor-tira { display: flex; flex-direction: column; will-change: transform; }
+.tambor-tira span { height: 1.1em; text-align: center; }
+.impressora .camada .tambor { font-variant-numeric: tabular-nums; margin: 0 .1em; }
+.impressora .camada .tambor-roda { background: rgba(0,0,0,.28); }
+
+/* mesa aquecida: grade da mesa no fundo da abertura */
+.mesa { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 32px 32px; }
+.mesa canvas { width: 100%; height: 100%; display: block; }
+
+/* adesivo da peça ao lado da palavra que gira */
+.adesivo-lugar { position: relative; display: inline-block; width: 52px; height: 14px; margin-left: 8px; vertical-align: middle; }
+.adesivo { position: absolute; left: 0; top: 50%; width: 52px; height: 52px; margin-top: -26px; border-radius: 50%; background: #fff; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.28); display: grid; place-items: center; overflow: hidden; }
+.adesivo img { width: 82%; height: 82%; object-fit: contain; }
+
+/* fio de filamento com as palavras */
+.fio-palavras { position: relative; margin: 48px -20px 0; overflow: hidden; }
+.fio-palavras svg { display: block; width: 100%; }
+.fio-palavras path { fill: none; }
+.fio-principal path { stroke: var(--latao); stroke-width: 58px; stroke-linecap: round; }
+.fio-principal text { font-family: var(--f-titulo), sans-serif; font-weight: 800; font-size: 26px; text-transform: uppercase; letter-spacing: -.01em; fill: var(--tinta-fixa); dominant-baseline: central; }
+.fio-principal a { cursor: pointer; }
+.fio-principal a:hover tspan:first-child { fill: var(--verde-fundo); text-decoration: underline; }
+.fio-principal .sep { fill: var(--verde-fundo); font-size: 14px; }
+.fio-apoio path { stroke: var(--verde-texto); stroke-width: 2px; stroke-dasharray: 2 6; }
+.fio-apoio text { font-family: var(--f-mono), monospace; font-size: 15px; letter-spacing: .04em; fill: var(--verde-texto); dominant-baseline: text-after-edge; }
+.fio-apoio .sep { font-size: 9px; }
+.fio-nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fio-nav:focus-within { position: static; width: auto; height: auto; clip-path: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
+.fio-nav a { color: var(--verde-texto); font-weight: 600; }
+
+/* como funciona: camadas empilhando com a rolagem */
+.pilha { position: relative; height: 200vh; }
+.pilha-cola { position: sticky; top: 76px; height: min(640px, calc(100svh - 96px)); display: flex; flex-direction: column; }
+.pilha-mesa { position: relative; flex: 1; perspective: 1100px; }
+.pilha-mesa::after { content: ""; position: absolute; left: 50%; bottom: calc(50% - 150px); width: min(700px, 100%); translate: -50% 0; height: 10px; border-radius: 0 0 10px 10px; background: repeating-linear-gradient(90deg, var(--linha-forte) 0 2px, transparent 2px 8px); }
+.camada-passo { position: absolute; left: 50%; bottom: calc(50% - 140px); width: min(640px, 100%); translate: -50% 0; min-height: 260px; transform-origin: 50% 100%; box-shadow: 0 -10px 30px rgba(0,0,0,.06); will-change: transform, filter; }
+.camada-passo h3 { font-size: 30px; }
+.camada-passo p { font-size: 17px; max-width: 44ch; }
+
+@media (max-width: 860px) {
+  .adesivo-lugar { width: 40px; margin-left: 6px; }
+  .adesivo { width: 40px; height: 40px; margin-top: -20px; border-width: 2px; }
+  .fio-palavras { margin: 32px -12px 0; }
+  .fio-principal path { stroke-width: 42px; }
+  .fio-principal text { font-size: 19px; }
+  .fio-apoio text { font-size: 12px; }
+  .pilha { height: 190vh; }
+  .pilha-cola { top: 64px; height: min(560px, calc(100svh - 80px)); }
+  .pilha-mesa::after { bottom: calc(50% - 130px); }
+  .camada-passo { bottom: calc(50% - 120px); }
+  .camada-passo { min-height: 240px; }
+  .camada-passo h3 { font-size: 24px; }
 }

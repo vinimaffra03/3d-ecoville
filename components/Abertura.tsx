@@ -1,18 +1,29 @@
 import { linkZap } from "@/data/contato";
 import { peca } from "@/data/pecas";
-import { Contador } from "./Contador";
 import { Filamento } from "./Filamento";
 import { Impressora } from "./Impressora";
 import { Magnet } from "./Magnet";
+import { MesaQuente } from "./MesaQuente";
 import { SplitText } from "./SplitText";
-import { TextoGirando } from "./TextoGirando";
+import { Tambor } from "./Tambor";
+import { TextoGirando, type Palavra } from "./TextoGirando";
+
+// Cada ocasião com a foto real da peça que combina com ela.
+const PRA: Palavra[] = [
+  { t: "o seu time", foto: "/img/pecas/chaveiro-logo.webp" },
+  { t: "o seu carro", foto: "/img/pecas/porta-lata-carro.webp" },
+  { t: "o churrasco", foto: "/img/pecas/cartucheira.webp" },
+  { t: "a sua empresa", foto: "/img/pecas/caneco.webp" },
+  { t: "dar de presente", foto: "/img/pecas/caixinhas.webp" },
+];
 
 export function Abertura() {
   return (
     <section className="abre">
+      <MesaQuente />
       <Filamento />
       <div className="abre-texto">
-        <p className="pra mono">Sob medida pra <TextoGirando palavras={["o seu time", "o seu carro", "o churrasco", "a sua empresa", "dar de presente"]} /></p>
+        <p className="pra mono">Sob medida pra <TextoGirando palavras={PRA} /></p>
         <SplitText className="tit" texto="Peça que não tem na loja, impressa pra você" />
         <p>Porta-lata que parece cartucho, chaveiro com o seu logo, porta-medalhas e peça de carro. Você conta o que precisa e a gente imprime em 3D, camada por camada.</p>
         <div className="acoes">
@@ -22,8 +33,8 @@ export function Abertura() {
       </div>
       <div className="palco"><Impressora peca={peca("cartucheira")} /></div>
       <div className="nums">
-        <div className="numero"><b><Contador ate={350} sufixo=" ml" /></b><span>a lata slim da Cartucheira</span></div>
-        <div className="numero"><b><Contador ate={2} sufixo=" cores" dur={0.8} /></b><span>numa peça só</span></div>
+        <div className="numero"><b><Tambor valor={350} sufixo=" ml" /></b><span>a lata slim da Cartucheira</span></div>
+        <div className="numero"><b><Tambor valor={2} sufixo=" cores" dur={0.8} /></b><span>numa peça só</span></div>
         <div className="numero"><b>Seu logo</b><span>no chaveiro, na tampa, no caneco</span></div>
       </div>
     </section>

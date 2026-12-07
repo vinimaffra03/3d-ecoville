@@ -50,7 +50,9 @@ Na Vercel: **Add New → Project → importar `3d-ecoville`**, framework **Next.
 
 ## Animações (todas respeitam "reduzir movimento" do sistema)
 
-Impressão camada por camada nas fotos (`ImprimeCamadas`), espiral 3D com arrastar e inércia (`Helix`), slide com miniaturas (`Showcase`), letras subindo (`SplitText`), palavra girando (`TextoGirando`), números contando (`Contador`), botões magnéticos (`Magnet`), faixa que acelera com a rolagem (`ScrollVelocity`), barra de impressão no topo (`BarraImpressao`), fio de filamento desenrolando (`Filamento`), cartões que inclinam (`CardProduto`), faíscas no clique (`Faiscas`), peças arrastáveis em "Manda a ideia" (`Ideia`) e transição entre páginas (`app/template.tsx`).
+Impressão camada por camada nas fotos (`ImprimeCamadas`), espiral 3D com arrastar e inércia (`Helix`), slide com miniaturas (`Showcase`), letras subindo (`SplitText`), palavra girando com o adesivo da peça daquela ocasião (`TextoGirando`), contador de tambor que rola como visor de máquina (`Tambor`), botões magnéticos (`Magnet`), fio de filamento com as ocasiões correndo na curva e levando a `/produtos?f=` (`FioPalavras`), grade da mesa que esquenta sob o mouse (`MesaQuente`), passos de "Como funciona" empilhando como camadas (`Como`), barra de impressão no topo (`BarraImpressao`), fio de filamento desenrolando (`Filamento`), cartões que inclinam (`CardProduto`), faíscas no clique (`Faiscas`), peças arrastáveis em "Manda a ideia" (`Ideia`) e transição entre páginas (`app/template.tsx`).
+
+As 5 últimas vieram de formatos do 21st.dev (Marquee Along SVG Path, Mechanical Odometer, Scroll Stacking Cards, Interactive Grid e Sticker Swap Headline), com código próprio em `motion`: copiamos a mecânica, não a arte.
 
 Impressão 3D: a peça da abertura imprime com pórtico, cabeçote e contador de camadas (`Impressora`), os títulos de seção aparecem em camadas (`TituloImpresso`), o passo 02 tem um cubo imprimindo (`CuboImprimindo`), os cartões ganham a "saia" da impressora e uma varredura de camada, e os botões enchem em 6 degraus.
 
