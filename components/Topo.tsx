@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { linkZap } from "@/data/contato";
 import { Magnet } from "./Magnet";
+import { BotaoTema } from "./Tema";
 
 const ABAS = [
   { href: "/", nome: "Início" },
@@ -28,6 +29,7 @@ export function Topo() {
         })}
       </nav>
       <div className="topo-acoes">
+        <BotaoTema />
         <Link className="entrar" href="/entrar" aria-current={aqui === "/entrar" ? "page" : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></svg>
           Entrar

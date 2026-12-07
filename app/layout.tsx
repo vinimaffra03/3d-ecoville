@@ -3,6 +3,7 @@ import { DM_Mono, Gabarito, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { BarraImpressao } from "@/components/BarraImpressao";
 import { Faiscas } from "@/components/Faiscas";
+import { Rodape } from "@/components/Rodape";
 import { Suporte } from "@/components/Suporte";
 import { Topo } from "@/components/Topo";
 import "./globals.css";
@@ -16,20 +17,26 @@ export const metadata: Metadata = {
   description: "Porta-lata que parece cartucho, chaveiro com o seu logo, porta-medalhas e peça de carro. Você conta o que precisa e a gente imprime em 3D.",
   icons: { icon: "/img/logo.png" },
 };
-export const viewport: Viewport = { themeColor: "#1E3F26" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EDF1EF" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E2422" },
+  ],
+};
+
+// Aplica o tema escolhido antes de pintar (sem piscar). Sem escolha, o CSS segue o sistema.
+const SCRIPT_TEMA = `try{var t=localStorage.getItem("eco-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable} ${mono.variable}`}>
+    <html lang="pt-BR" className={`${titulo.variable} ${texto.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} /></head>
       <body>
         <BarraImpressao />
         <div className="pag">
           <Topo />
           {children}
-          <footer className="rodape">
-            <span>3D Ecoville · peças impressas em 3D, sob medida</span>
-            <span>Feito camada por camada</span>
-          </footer>
+          <Rodape />
         </div>
         <Suporte />
         <Faiscas />

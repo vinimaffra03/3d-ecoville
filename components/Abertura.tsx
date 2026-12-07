@@ -1,8 +1,8 @@
 import { linkZap } from "@/data/contato";
 import { peca } from "@/data/pecas";
-import { Carretel } from "./Carretel";
 import { Contador } from "./Contador";
 import { Filamento } from "./Filamento";
+import { Impressora } from "./Impressora";
 import { Magnet } from "./Magnet";
 import { SplitText } from "./SplitText";
 import { TextoGirando } from "./TextoGirando";
@@ -20,7 +20,7 @@ export function Abertura() {
           <Magnet><a className="botao contorno" href="/produtos">Ver os produtos</a></Magnet>
         </div>
       </div>
-      <div className="palco"><Carretel peca={peca("cartucheira")} prioridade tam="(max-width: 860px) 70vw, 430px" /></div>
+      <div className="palco"><Impressora peca={peca("cartucheira")} /></div>
       <div className="nums">
         <div className="numero"><b><Contador ate={350} sufixo=" ml" /></b><span>a lata slim da Cartucheira</span></div>
         <div className="numero"><b><Contador ate={2} sufixo=" cores" dur={0.8} /></b><span>numa peça só</span></div>

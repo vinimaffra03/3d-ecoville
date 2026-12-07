@@ -36,8 +36,8 @@ export function Caminhao() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
       <path d="M2.5 6.5h11v9h-11z M13.5 9.5h4l3 3v3h-7z" />
-      <circle cx="6.5" cy="17" r="1.8" fill="#fff" />
-      <circle cx="17" cy="17" r="1.8" fill="#fff" />
+      <circle cx="6.5" cy="17" r="1.8" fill="var(--cartao)" />
+      <circle cx="17" cy="17" r="1.8" fill="var(--cartao)" />
     </svg>
   );
 }

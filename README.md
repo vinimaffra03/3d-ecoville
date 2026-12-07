@@ -23,9 +23,24 @@ Na Vercel: **Add New → Project → importar `3d-ecoville`**, framework **Next.
 | Fotos | `public/img/pecas` (recortadas, .webp) e `public/img/fotos` |
 
 - **Preço:** `preco: null` mostra "Preço sob consulta". Com número (ex.: `preco: 49.9`), o cartão mostra o valor.
-- **Parcelas:** em `PARCELAS` (`max: 3, semJuros: true` → "em até 3x de R$ 16,63 sem juros"). Com `max: 0` a linha some.
+- **Parcelas:** `PARCELAS = { max: 12, semJuros: false }` → "em até 12x no cartão" (com preço: "em até 12x de R$ … no cartão"). InfinitePay: quem parcela paga o juro, então nunca "sem juros". O link de pagamento entra depois do visual.
+- **Endereço e Instagram:** `CONTATO.endereco`, `CONTATO.mapa` e `CONTATO.instagram` (rodapé em `components/Rodape.tsx`).
+- **Modo escuro:** cores em `:root[data-theme="dark"]` no topo do `globals.css` (grafite, não preto). Segue o sistema; o botão do topo grava a escolha no navegador.
 - **Frete grátis:** `FRETE_GRATIS = true` mostra o selo em todos os cartões. Use `false` se não valer para tudo.
 - **E-mail `example@example.com` é provisório:** trocar em `data/contato.ts`.
+
+## Informações que faltam (o dono preenche)
+
+- [ ] Preço de cada peça (`data/pecas.ts`)
+- [ ] Regra do frete grátis: todas as peças? só Curitiba? acima de um valor? (`FRETE_GRATIS`)
+- [ ] E-mail real e CNPJ
+- [ ] Horário de atendimento e se a fábrica recebe visita
+- [ ] Prazo médio de produção
+- [ ] Cores de filamento em estoque
+- [ ] Material (PLA/PETG/resina) e tamanho máximo de peça
+- [ ] Pedido mínimo para brinde com logo
+- [ ] Fotos novas da bancada e da impressora; prints de clientes para depoimentos
+- [ ] TikTok, se houver
 
 ## Páginas
 
@@ -36,5 +51,9 @@ Na Vercel: **Add New → Project → importar `3d-ecoville`**, framework **Next.
 ## Animações (todas respeitam "reduzir movimento" do sistema)
 
 Impressão camada por camada nas fotos (`ImprimeCamadas`), espiral 3D com arrastar e inércia (`Helix`), slide com miniaturas (`Showcase`), letras subindo (`SplitText`), palavra girando (`TextoGirando`), números contando (`Contador`), botões magnéticos (`Magnet`), faixa que acelera com a rolagem (`ScrollVelocity`), barra de impressão no topo (`BarraImpressao`), fio de filamento desenrolando (`Filamento`), cartões que inclinam (`CardProduto`), faíscas no clique (`Faiscas`), peças arrastáveis em "Manda a ideia" (`Ideia`) e transição entre páginas (`app/template.tsx`).
+
+Impressão 3D: a peça da abertura imprime com pórtico, cabeçote e contador de camadas (`Impressora`), os títulos de seção aparecem em camadas (`TituloImpresso`), o passo 02 tem um cubo imprimindo (`CuboImprimindo`), os cartões ganham a "saia" da impressora e uma varredura de camada, e os botões enchem em 6 degraus.
+
+Redes: relatório do Instagram em `docs/social/relatorio-instagram-2026-12.md`.
 
 O Gallery e o Showcase do Motion+ são pagos: aqui o formato foi refeito com código próprio, sem copiar o código deles.

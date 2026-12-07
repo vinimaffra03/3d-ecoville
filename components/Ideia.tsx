@@ -12,7 +12,7 @@ function CirculoTexto({ texto, r, rot }: { texto: string; r: number; rot: number
   const id = `c-${texto.length}-${r}`;
   const repete = Math.max(1, Math.round((2 * Math.PI * r) / (texto.length * 9.6)));
   return (
-    <svg className="circulo-txt" viewBox={`0 0 ${m * 2} ${m * 2}`} aria-hidden="true" style={{ left: `calc(50% - ${m}px)`, top: `calc(50% - ${m}px)`, width: m * 2, height: m * 2, transform: `rotate(${rot}deg)` }}>
+    <svg className="circulo-txt" viewBox={`0 0 ${m * 2} ${m * 2}`} aria-hidden="true" style={{ inset: `${(-22 / (2 * r)) * 100}%`, transform: `rotate(${rot}deg)` }}>
       <defs><path id={id} d={`M ${m - r} ${m} a ${r} ${r} 0 1 1 ${r * 2} 0 a ${r} ${r} 0 1 1 ${-r * 2} 0`} /></defs>
       <text><textPath href={`#${id}`} textLength={2 * Math.PI * r - 4} lengthAdjust="spacing">{texto.repeat(repete)}</textPath></text>
     </svg>
@@ -36,6 +36,7 @@ export function Ideia() {
         <h2 className="tit">Manda a ideia. A gente imprime.</h2>
         <p className="sub">Peça de carro que não fabricam mais, luminária, brinde de empresa. Manda foto, desenho ou medida.</p>
         <a className="botao claro chama" href={linkZap("Oi! Tenho uma ideia de peça pra imprimir.")} target="_blank" rel="noopener">Mandar a ideia</a>
+        <div className="rodas">
         {FOTOS.map((f, k) => (
           <motion.div
             key={f.cls}
@@ -55,6 +56,7 @@ export function Ideia() {
             <CirculoTexto texto={f.txt} r={f.r} rot={f.rot} />
           </motion.div>
         ))}
+        </div>
         {brinca ? <p className="brinca mono">Pode arrastar as peças</p> : null}
       </div>
     </section>

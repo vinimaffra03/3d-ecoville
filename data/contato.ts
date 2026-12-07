@@ -6,11 +6,18 @@ export const CONTATO = {
   telefone: "(11) 98783-7177",
   /** provisório: trocar pelo e-mail real */
   email: "example@example.com",
-  instagram: "",
+  instagram: "https://www.instagram.com/3d_ecoville/",
+  arroba: "@3d_ecoville",
+  /** fábrica, loja e sede (pedido do dono, 07/12/2026) */
+  endereco: "R. Artur Bailo · Mossunguê, Curitiba - PR · 81200-180",
+  mapa: "https://www.google.com/maps/search/?api=1&query=R.+Artur+Bailo%2C+Mossungu%C3%AA%2C+Curitiba+-+PR%2C+81200-180",
 };
 
-/** Parcelamento mostrado nos Produtos. Só ponha semJuros: true se for verdade na maquininha/checkout. */
-export const PARCELAS = { max: 0, semJuros: false };
+/**
+ * Parcelamento mostrado nos Produtos: até 12x no cartão de crédito pela InfinitePay (pedido do dono, 07/12/2026).
+ * Na InfinitePay quem parcela paga o juro, então semJuros fica false. O link de pagamento entra depois do visual.
+ */
+export const PARCELAS = { max: 12, semJuros: false };
 
 /** Selo "Grátis" (frete grátis) nos Produtos (pedido do dono, 07/12/2026). */
 export const FRETE_GRATIS = true;

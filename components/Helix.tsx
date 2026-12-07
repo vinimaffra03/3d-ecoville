@@ -45,7 +45,7 @@ export function Helix({ pecas, inicial = 0 }: { pecas: Peca[]; inicial?: number 
   const caixa = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mede = () => setTam(innerWidth < 600 ? { raio: 170, subida: 26 } : innerWidth < 1000 ? { raio: 250, subida: 30 } : { raio: 330, subida: 34 });
+    const mede = () => setTam(innerWidth < 600 ? { raio: 150, subida: 22 } : innerWidth < 1000 ? { raio: 250, subida: 30 } : { raio: 330, subida: 34 });
     mede();
     addEventListener("resize", mede);
     return () => removeEventListener("resize", mede);

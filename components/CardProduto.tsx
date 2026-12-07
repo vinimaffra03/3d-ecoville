@@ -20,6 +20,7 @@ function lerFavs(): string[] {
 export function CardProduto({ p }: { p: Peca }) {
   const calmo = useReducedMotion();
   const [fav, setFav] = useState(false);
+  const [acesa, setAcesa] = useState(false);
   useEffect(() => { setFav(lerFavs().includes(p.id)); }, [p.id]);
   const alterna = () => {
     const novo = !fav;
@@ -36,12 +37,23 @@ export function CardProduto({ p }: { p: Peca }) {
   const rX = useSpring(useTransform(my, [0, 1], [6, -6]), { stiffness: 200, damping: 18 });
 
   const parcela = p.preco && PARCELAS.max > 1 ? p.preco / PARCELAS.max : null;
+  const linhaParcela = PARCELAS.max > 1
+    ? `em até ${PARCELAS.max}x${parcela ? ` de R$ ${reais(parcela)}` : ""}${PARCELAS.semJuros ? " sem juros" : " no cartão"}`
+    : null;
   const inteiro = p.preco ? Math.floor(p.preco) : 0;
   const centavos = p.preco ? Math.round((p.preco - inteiro) * 100) : 0;
 
   return (
+    <div className={`card-wrap${acesa ? " acesa" : ""}`}>
+    {/* a "saia": a primeira linha que a impressora faz em volta da peça antes de começar */}
+    <svg className="saia" aria-hidden="true">
+      <motion.rect x="0" y="0" width="100%" height="100%" rx="16" initial={false} animate={{ pathLength: acesa || calmo ? 1 : 0, opacity: acesa ? 1 : 0 }} transition={{ duration: calmo ? 0 : 0.55, ease: "easeInOut" }} />
+    </svg>
     <motion.article
       className="card"
+      onHoverStart={() => setAcesa(true)}
+      onHoverEnd={() => setAcesa(false)}
+      onTapStart={() => setAcesa(true)}
       style={calmo ? undefined : { rotateX: rX, rotateY: rY, transformPerspective: 900 }}
       onPointerMove={(e) => { if (e.pointerType !== "mouse") return; const r = e.currentTarget.getBoundingClientRect(); mx.set((e.clientX - r.left) / r.width); my.set((e.clientY - r.top) / r.height); }}
       onPointerLeave={() => { mx.set(0.5); my.set(0.5); }}
@@ -59,12 +71,13 @@ export function CardProduto({ p }: { p: Peca }) {
         {p.preco ? (
           <span className="preco">R$ {inteiro.toLocaleString("pt-BR")}{centavos ? <small>{String(centavos).padStart(2, "0")}</small> : null}</span>
         ) : (
-          <span className="consulta">Preço sob consulta</span>
+          <span className="consulta"><small>Preço</small>Sob consulta</span>
         )}
-        {parcela ? <span className={`parcela${PARCELAS.semJuros ? " sem-juros" : ""}`}>em até {PARCELAS.max}x de R$ {reais(parcela)}{PARCELAS.semJuros ? " sem juros" : ""}</span> : null}
+        {linhaParcela ? <span className={`parcela${PARCELAS.semJuros ? " sem-juros" : ""}`}>{linhaParcela}</span> : null}
         {FRETE_GRATIS ? <span className="selo"><Caminhao />Frete grátis</span> : null}
         <span className="acao">Pedir no WhatsApp →</span>
       </div>
     </motion.article>
+    </div>
   );
 }
