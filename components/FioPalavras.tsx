@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 // Palavras correndo ao longo de um fio de filamento em curva. Ideia do Marquee Along SVG Path
 // (danielpetho, via 21st.dev), refeito com textPath: desacelera com o mouse em cima e acelera com a rolagem.
 type Item = { t: string; href?: string };
+const MAX_REP = 12;
 
 function onda(w: number, y: number, amp: number, periodo: number, fase = 0) {
   let x = -60 - fase;
@@ -23,7 +24,7 @@ function onda(w: number, y: number, amp: number, periodo: number, fase = 0) {
 function Linha({ d, itens, base, classe, ativo, devagar }: { d: string; itens: Item[]; base: number; classe: string; ativo: boolean; devagar: { get: () => number } }) {
   const id = useId().replace(/:/g, "");
   const caminho = useRef<SVGPathElement>(null);
-  const texto = useRef<SVGTextElement>(null);
+  const medida = useRef<SVGTextElement>(null);
   const tp = useRef<SVGTextPathElement>(null);
   const [rep, setRep] = useState(4);
   const volta = useRef(1);
@@ -33,13 +34,16 @@ function Linha({ d, itens, base, classe, ativo, devagar }: { d: string; itens: I
   const fator = useTransform(vel, [0, 1000], [0, 3], { clamp: false });
   const calmo = useReducedMotion();
 
+  // Mede UMA volta num texto fora do caminho (no Safari, o texto sobre o caminho só mede o trecho visível,
+  // e a conta de repetições crescia sem parar até travar a página). Repetições com teto.
   useLayoutEffect(() => {
-    if (!texto.current || !caminho.current) return;
-    const total = texto.current.getComputedTextLength();
-    volta.current = Math.max(1, total / rep);
-    const precisa = Math.ceil(caminho.current.getTotalLength() / volta.current) + 1;
-    if (precisa > rep) setRep(precisa);
-  }, [d, rep]);
+    if (!medida.current || !caminho.current) return;
+    const umaVolta = medida.current.getComputedTextLength();
+    if (!(umaVolta > 20)) return;
+    volta.current = umaVolta;
+    const precisa = Math.min(MAX_REP, Math.max(2, Math.ceil(caminho.current.getTotalLength() / umaVolta) + 1));
+    setRep((r) => (r === precisa ? r : precisa));
+  }, [d]);
 
   useAnimationFrame((_, delta) => {
     if (calmo || !ativo || !tp.current) return;
@@ -53,7 +57,10 @@ function Linha({ d, itens, base, classe, ativo, devagar }: { d: string; itens: I
   return (
     <g className={classe}>
       <path id={id} ref={caminho} d={d} />
-      <text ref={texto}>
+      <text ref={medida} visibility="hidden" aria-hidden="true">
+        {itens.map((it, k) => <tspan key={k}>{it.t}<tspan className="sep">  ●  </tspan></tspan>)}
+      </text>
+      <text>
         <textPath ref={tp} href={`#${id}`} startOffset="0">
           {Array.from({ length: rep }, (_, r) =>
             itens.map((it, k) =>
