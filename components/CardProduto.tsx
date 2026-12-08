@@ -2,16 +2,13 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FRETE_GRATIS, PARCELAS } from "@/data/contato";
 import type { Peca } from "@/data/pecas";
 import { Caminhao } from "./Icones";
+import { useFavorito } from "./useFavorito";
 
 const reais = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function lerFavs(): string[] {
-  try { return JSON.parse(localStorage.getItem("eco-favoritos") ?? "[]"); } catch { return []; }
-}
 
 /**
  * Cartão no formato do Mercado Livre, na paleta da marca: foto, favorito, nome em 2 linhas, preço, parcelas e "Frete grátis".
@@ -20,17 +17,8 @@ function lerFavs(): string[] {
  */
 export function CardProduto({ p }: { p: Peca }) {
   const calmo = useReducedMotion();
-  const [fav, setFav] = useState(false);
+  const [fav, alterna] = useFavorito(p.id);
   const [acesa, setAcesa] = useState(false);
-  useEffect(() => { setFav(lerFavs().includes(p.id)); }, [p.id]);
-  const alterna = () => {
-    const novo = !fav;
-    setFav(novo);
-    try {
-      const l = lerFavs().filter((x) => x !== p.id);
-      localStorage.setItem("eco-favoritos", JSON.stringify(novo ? [...l, p.id] : l));
-    } catch { /* sem armazenamento: o coração vale só nesta visita */ }
-  };
 
   // inclinação leve seguindo o mouse (ideia do TiltedCard do React Bits)
   const mx = useMotionValue(0.5), my = useMotionValue(0.5);

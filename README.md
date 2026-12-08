@@ -67,3 +67,24 @@ O Gallery e o Showcase do Motion+ são pagos: aqui o formato foi refeito com có
 - **Preço**: "Sob consulta" até o produto ter `preco`. Sem nota, "vendidos" ou desconto inventados.
 - **SEO**: endereço do site em `data/site.ts` (`SITE_URL`; para trocar de domínio, mude só ali e faça o 301 na Vercel). `GOOGLE_VERIFICACAO` recebe o código da tag HTML do Search Console. `robots.txt`, `sitemap.xml`, imagem de compartilhamento (`app/opengraph-image.tsx`) e dados estruturados (`components/JsonLd.tsx`: empresa com área de atendimento, sem rua, e produto sem preço) saem sozinhos. Página local: `/impressao-3d-curitiba`.
 - **Telefone e WhatsApp**: (41) 99510-8070, em `data/contato.ts`.
+
+## Dúvidas no chat (08/12/2026)
+
+- O botão redondo do canto abre o atendimento com 3 caminhos: **Tirar uma dúvida**, WhatsApp e e-mail. Na página de um produto, a primeira opção é "Quero o <produto>".
+- As 10 perguntas e respostas ficam em `data/duvidas.ts` (só fatos confirmados; prazo em `PRAZO`). Depois de cada resposta: "Resolveu", "Ver outra dúvida" ou "Perguntar no WhatsApp" (a mensagem já leva a pergunta).
+
+## Contas e área do cliente (08/12/2026)
+
+- **Stack:** Better Auth (`lib/auth.ts`) com Drizzle (`db/schema.ts`) no Postgres do Neon, projeto `3d-ecoville`. O SQL que cria as tabelas está em `db/0001_inicio.sql` (já aplicado).
+- **Entrar** (`/entrar`): e-mail e senha; o botão do Google aparece sozinho quando as chaves existem. "Esqueci a senha" manda para o WhatsApp até haver domínio próprio com envio de e-mail (Resend).
+- **Minha conta** (`/conta`): Pedidos (com status), Favoritos (o coração grava na conta e no aparelho; os do aparelho sobem no login), Meu logo (PNG, JPG, SVG ou PDF até 2 MB, até 5 arquivos) e Entrega (o CEP preenche a rua pelo ViaCEP).
+- **Comprar agora com a conta aberta** cria o pedido `3E-XXXXXX` como orçamento e manda o código no WhatsApp.
+- **Painel do dono** (`/painel`): todos os pedidos, troca de status e valor, contato e logos do cliente. Só abre para os e-mails da variável `DONOS`; para os outros, 404.
+- **Variáveis na Vercel** (Settings → Environment Variables; nunca no código):
+  - `DATABASE_URL`: no console do Neon, projeto `3d-ecoville` → Connect (a string "pooled");
+  - `BETTER_AUTH_SECRET`: um texto aleatório de 32 caracteres ou mais;
+  - `BETTER_AUTH_URL`: `https://3d-ecoville.vercel.app`;
+  - `DONOS`: e-mails do painel, separados por vírgula;
+  - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (opcionais): OAuth Client "Web" no Google Cloud, origem `https://3d-ecoville.vercel.app`, redirecionamento `https://3d-ecoville.vercel.app/api/auth/callback/google`.
+- **Sem `DATABASE_URL` ou `BETTER_AUTH_SECRET`**, o site continua no ar: `/entrar` e `/conta` mostram "Área de clientes em construção" com o WhatsApp.
+- **No computador:** `DATABASE_URL` e `BETTER_AUTH_URL=http://localhost:3000` num `.env.local` (fora do git) e `BETTER_AUTH_SECRET` no ambiente.

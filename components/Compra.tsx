@@ -1,18 +1,17 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState, type MouseEvent } from "react";
+import { criarPedido } from "@/app/acoes";
+import { authClient } from "@/lib/auth-client";
 import { CONTATO, FRETE_GRATIS, PARCELAS, linkZap } from "@/data/contato";
 import type { Ficha } from "@/data/produtos";
 import { Caminhao } from "./Icones";
+import { useFavorito } from "./useFavorito";
 
 // Bloco de compra no formato do Mercado Livre: tags verdes, preço, parcelas, cor, quantidade e os dois botões.
 // Só fatos: sem nota, "vendidos", "mais vendido", desconto ou prazo inventados.
 const reais = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-function lerFavs(): string[] {
-  try { return JSON.parse(localStorage.getItem("eco-favoritos") ?? "[]"); } catch { return []; }
-}
 
 const Ico = {
   cartao: <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 15h4" /></svg>,
@@ -26,9 +25,9 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
   const calmo = useReducedMotion();
   const [cor, setCor] = useState(0);
   const [qtd, setQtd] = useState(1);
-  const [fav, setFav] = useState(false);
+  const [fav, alternaFav] = useFavorito(f.id);
   const [copiado, setCopiado] = useState(false);
-  useEffect(() => { setFav(lerFavs().includes(f.id)); }, [f.id]);
+  const { data: sessao } = authClient.useSession();
 
   const corNome = f.cores[cor]?.nome;
   const resumo = `${f.titulo}${corNome ? ` · Cor: ${corNome}` : ""} · Quantidade: ${qtd}`;
@@ -36,13 +35,18 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
   const pedir = linkZap(f.personalizavel ? `Oi! Quero o ${f.titulo} com o meu logo (${qtd} un.). Vou mandar a arte por aqui.` : `Oi! Tenho uma dúvida sobre o ${f.titulo}.`);
   const parcela = f.preco && PARCELAS.max > 1 ? f.preco / PARCELAS.max : null;
 
-  const alternaFav = () => {
-    const novo = !fav;
-    setFav(novo);
+  // Com login, "Comprar agora" grava o pedido (orçamento) e manda o código junto no WhatsApp.
+  // A aba abre na hora do toque (sem bloqueio de pop-up) e recebe o endereço quando o código chega.
+  const compraLogado = async (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!sessao) return;
+    e.preventDefault();
+    const aba = window.open("", "_blank");
+    let link = comprar;
     try {
-      const l = lerFavs().filter((x) => x !== f.id);
-      localStorage.setItem("eco-favoritos", JSON.stringify(novo ? [...l, f.id] : l));
-    } catch { /* sem armazenamento */ }
+      const codigo = await criarPedido({ peca: f.id, cor: corNome, qtd });
+      if (codigo) link = linkZap(`Oi! Pedido ${codigo} pelo site da 3D Ecoville: ${resumo}. Pode me passar o valor e o link de pagamento?`);
+    } catch { /* sem banco: segue a mensagem sem código */ }
+    if (aba) { aba.opener = null; aba.location.href = link; } else location.href = link;
   };
   const compartilha = async () => {
     try { await navigator.clipboard.writeText(location.href); setCopiado(true); setTimeout(() => setCopiado(false), 2200); } catch { /* sem área de transferência */ }
@@ -110,7 +114,7 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
           </select>
         </label>
         <p className="cp-cinza peq">Mais de 10? Preço de lote no WhatsApp.</p>
-        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener">Comprar agora</a>
+        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener" onClick={compraLogado}>Comprar agora</a>
         <a className="cp-pedir" href={pedir} target="_blank" rel="noopener">{f.personalizavel ? "Mandar meu logo no WhatsApp" : "Tirar dúvida no WhatsApp"}</a>
         <p className="cp-cinza peq centro">Você confirma cor, valor e entrega no WhatsApp e recebe o link de pagamento.</p>
         <div className="cp-sep" />
@@ -127,7 +131,7 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
 
       <div className="cp-barra" aria-hidden="false">
         <div><b>{f.preco ? `R$ ${reais(f.preco)}` : "Sob consulta"}</b>{PARCELAS.max > 1 ? <span>em até {PARCELAS.max}x no cartão</span> : null}</div>
-        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener">Comprar agora</a>
+        <a className="cp-comprar" href={comprar} target="_blank" rel="noopener" onClick={compraLogado}>Comprar agora</a>
       </div>
     </>
   );
