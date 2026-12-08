@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { linkZap } from "@/data/contato";
 import { peca } from "@/data/pecas";
 import { Carretel } from "./Carretel";
+import { useHidratado } from "./useHidratado";
 
 /** Texto em círculo girando em volta da foto (ideia do CircularText do React Bits, em SVG puro). */
 function CirculoTexto({ texto, r, rot }: { texto: string; r: number; rot: number }) {
@@ -28,6 +29,7 @@ const FOTOS: { cls: string; txt: string; r: number; rot: number; conteudo: React
 
 export function Ideia() {
   const calmo = useReducedMotion();
+  const hidratado = useHidratado();
   const [brinca, setBrinca] = useState(false);
   useEffect(() => { setBrinca(!calmo && matchMedia("(pointer: fine)").matches); }, [calmo]);
   return (
@@ -46,7 +48,7 @@ export function Ideia() {
             dragElastic={0.6}
             whileHover={brinca ? { scale: 1.04 } : undefined}
             whileDrag={{ scale: 1.08, zIndex: 5, cursor: "grabbing" }}
-            initial={calmo ? false : { opacity: 0, scale: 0.6, rotate: k % 2 ? 12 : -12 }}
+            initial={calmo || !hidratado ? false : { opacity: 0, scale: 0.6, rotate: k % 2 ? 12 : -12 }}
             whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
             viewport={{ once: true, margin: "-10% 0px" }}
             transition={{ type: "spring", stiffness: 120, damping: 14, delay: k * 0.12 }}
