@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { GradeProdutos } from "@/components/GradeProdutos";
 import { SplitText } from "@/components/SplitText";
-import { PECAS } from "@/data/pecas";
-import { FRETE_GRATIS, PARCELAS } from "@/data/contato";
+import { loja } from "@/lib/loja";
 
 export const metadata: Metadata = {
   title: "Produtos impressos em 3D em Curitiba",
@@ -10,7 +9,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/produtos" },
 };
 
-export default function Produtos() {
+export default async function Produtos() {
+  const { pecas: PECAS, vendas } = await loja();
+  const PARCELAS = { max: vendas.parcelasMax };
+  const FRETE_GRATIS = vendas.freteGratis;
   return (
     <main>
       <div className="prod-topo">

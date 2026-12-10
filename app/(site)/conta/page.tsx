@@ -6,7 +6,7 @@ import { AreaConta } from "@/components/conta/AreaConta";
 import { Sair } from "@/components/conta/Sair";
 import { linkZap } from "@/data/contato";
 import { endereco, favorito, logo, pedido } from "@/db/schema";
-import { authLigado, ehDono, sessao } from "@/lib/auth";
+import { authLigado, ehAdmin, sessao } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +48,7 @@ export default async function Conta({ searchParams }: Props) {
           <p className="conta-email">{s.user.email}</p>
         </div>
         <div className="conta-topo-acoes">
-          {ehDono(s.user.email) ? <Link className="entrar" href="/painel">Painel de pedidos</Link> : null}
+          {ehAdmin(s.user) ? <Link className="entrar" href="/painel">Painel</Link> : null}
           <Sair />
         </div>
       </header>

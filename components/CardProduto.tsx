@@ -3,7 +3,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { FRETE_GRATIS, PARCELAS } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import type { Peca } from "@/data/pecas";
 import { Caminhao } from "./Icones";
 import { useFavorito } from "./useFavorito";
@@ -17,6 +17,9 @@ const reais = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 
  */
 export function CardProduto({ p }: { p: Peca }) {
   const calmo = useReducedMotion();
+  const { vendas } = useSite();
+  const PARCELAS = { max: vendas.parcelasMax, semJuros: vendas.semJuros };
+  const FRETE_GRATIS = vendas.freteGratis;
   const [fav, alterna] = useFavorito(p.id);
   const [acesa, setAcesa] = useState(false);
 

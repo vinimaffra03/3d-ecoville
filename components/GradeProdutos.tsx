@@ -1,12 +1,14 @@
 "use client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { OCASIOES, type Ocasiao, type Peca } from "@/data/pecas";
+import type { Ocasiao, Peca } from "@/data/pecas";
+import { useSite } from "@/components/ProvedorSite";
 import { CardProduto } from "./CardProduto";
 
 /** Grade de produtos com filtro por ocasião; os cartões se reorganizam com animação (layout). */
 export function GradeProdutos({ pecas, filtros = true }: { pecas: Peca[]; filtros?: boolean }) {
   const calmo = useReducedMotion();
+  const { categorias: OCASIOES } = useSite();
   const [oc, setOc] = useState<Ocasiao | "todas">("todas");
   // /produtos?f=carro já abre filtrado (os links do fio de palavras da home).
   useEffect(() => {

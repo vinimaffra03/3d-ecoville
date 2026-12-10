@@ -2,7 +2,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { linkZap } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import { authClient } from "@/lib/auth-client";
 import { sincronizar } from "./useFavorito";
 
@@ -40,6 +40,7 @@ const G = (
 
 export function FormEntrar({ ligado, google, volta = "/conta", erroInicial }: { ligado: boolean; google: boolean; volta?: string; erroInicial?: string }) {
   const calmo = useReducedMotion();
+  const { zap: linkZap } = useSite();
   const router = useRouter();
   const [modo, setModo] = useState<Modo>("entrar");
   const [erro, setErro] = useState<string | null>(erroInicial ?? null);

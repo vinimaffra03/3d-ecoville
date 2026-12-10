@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTATO, linkZap } from "@/data/contato";
+import type { Contato } from "@/lib/loja";
 import { Envelope, IconeWhats } from "./Icones";
 
 function IconeInsta() {
@@ -21,7 +21,8 @@ function IconeMapa() {
   );
 }
 
-export function Rodape() {
+export function Rodape({ contato: CONTATO }: { contato: Contato }) {
+  const linkZap = (msg: string) => `https://wa.me/${CONTATO.whatsapp}?text=${encodeURIComponent(msg)}`;
   return (
     <footer className="rodape-site">
       <div className="rod-marca">

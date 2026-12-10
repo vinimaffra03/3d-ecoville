@@ -1,7 +1,7 @@
 "use client";
 import { animate, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { linkZap } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import type { Peca } from "@/data/pecas";
 import { Carretel } from "./Carretel";
 import { Magnet } from "./Magnet";
@@ -36,6 +36,7 @@ function Item({ peca, i, n, rot, raio, subida, frente, onEscolhe }: { peca: Peca
 
 export function Helix({ pecas, inicial = 0 }: { pecas: Peca[]; inicial?: number }) {
   const calmo = useReducedMotion();
+  const { zap: linkZap } = useSite();
   const rot = useMotionValue(-inicial * PASSO);
   const [frente, setFrente] = useState(inicial);
   const [tam, setTam] = useState({ raio: 330, subida: 34 });

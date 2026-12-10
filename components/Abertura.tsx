@@ -1,4 +1,3 @@
-import { linkZap } from "@/data/contato";
 import { peca } from "@/data/pecas";
 import { Filamento } from "./Filamento";
 import { Impressora } from "./Impressora";
@@ -17,7 +16,8 @@ const PRA: Palavra[] = [
   { t: "dar de presente", foto: "/img/pecas/caixinhas.webp" },
 ];
 
-export function Abertura() {
+export function Abertura({ whatsapp }: { whatsapp: string }) {
+  const linkZap = (msg: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
   return (
     <section className="abre">
       <MesaQuente />

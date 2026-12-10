@@ -1,4 +1,4 @@
-import { CONTATO } from "@/data/contato";
+import type { Contato } from "@/lib/loja";
 import { SITE_URL } from "@/data/site";
 
 /** Dados estruturados (schema.org) para o Google. Só fatos: sem nota, avaliação ou preço inventados. */
@@ -6,7 +6,7 @@ export function JsonLd({ dados }: { dados: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dados).replace(/</g, "\\u003c") }} />;
 }
 
-export const EMPRESA = {
+export const empresa = (CONTATO: Pick<Contato, "telefoneIntl" | "cep" | "instagram">) => ({
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "@id": `${SITE_URL}/#empresa`,
@@ -30,7 +30,7 @@ export const EMPRESA = {
   ],
   knowsAbout: ["Impressão 3D", "Peças sob medida", "Brindes personalizados", "Chaveiro personalizado"],
   sameAs: [CONTATO.instagram],
-};
+});
 
 export const SITE = {
   "@context": "https://schema.org",

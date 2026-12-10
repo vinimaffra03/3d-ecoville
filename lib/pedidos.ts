@@ -4,7 +4,7 @@ import type { Status } from "@/db/schema";
 export const NOME_STATUS: Record<Status, string> = {
   orcamento: "Orçamento",
   aguardando_pagamento: "Aguardando pagamento",
-  pago: "Pago",
+  pago: "Confirmado",
   imprimindo: "Imprimindo",
   pronto: "Pronto",
   entregue: "Entregue",

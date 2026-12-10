@@ -2,7 +2,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { linkZap } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import { authClient } from "@/lib/auth-client";
 import { Magnet } from "./Magnet";
 import { Protege } from "./Protege";
@@ -16,6 +16,7 @@ const ABAS = [
 
 export function Topo() {
   const aqui = usePathname();
+  const { zap } = useSite();
   return (
     <header className="topo">
       <Link className="m" href="/"><img src="/img/logo.png" alt="" width={44} height={44} /><span>3D Ecoville</span></Link>
@@ -35,7 +36,7 @@ export function Topo() {
         <Protege planoB={<LinkConta aqui={aqui} logado={false} />}>
           <BotaoConta aqui={aqui} />
         </Protege>
-        <Magnet><a className="botao topo-zap" href={linkZap("Oi! Vim pelo site da 3D Ecoville e quero um orçamento.")} target="_blank" rel="noopener">WhatsApp</a></Magnet>
+        <Magnet><a className="botao topo-zap" href={zap("Oi! Vim pelo site da 3D Ecoville e quero um orçamento.")} target="_blank" rel="noopener">WhatsApp</a></Magnet>
       </div>
     </header>
   );

@@ -5,36 +5,40 @@ import { Compra } from "@/components/Compra";
 import { Galeria } from "@/components/Galeria";
 import { GradeProdutos } from "@/components/GradeProdutos";
 import { JsonLd } from "@/components/JsonLd";
-import { PARCELAS } from "@/data/contato";
-import { OCASIOES, PECAS } from "@/data/pecas";
-import { ficha } from "@/data/produtos";
+import { fichaDaLoja, loja } from "@/lib/loja";
 import { SITE_URL } from "@/data/site";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return PECAS.map((p) => ({ id: p.id }));
+// produto novo no painel abre na hora (gerado no primeiro acesso); produto pausado ou apagado dá 404
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return (await loja()).pecas.map((p) => ({ id: p.id }));
 }
 
+const absoluta = (src: string) => (src.startsWith("http") ? src : `${SITE_URL}${src}`);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const r = ficha((await params).id);
+  const r = await fichaDaLoja((await params).id);
   if (!r) return {};
   const { ficha: f, peca: p } = r;
+  const PARCELAS = { max: r.loja.vendas.parcelasMax };
   const titulo = `${f.titulo}: impressão 3D em Curitiba`;
   const desc = `${f.chamada}. ${p.desc} Feito sob encomenda pela 3D Ecoville, no Ecoville, Curitiba${PARCELAS.max > 1 ? `, em até ${PARCELAS.max}x no cartão` : ""}.`;
   return {
     title: titulo,
     description: desc.slice(0, 300),
     alternates: { canonical: `/produtos/${p.id}` },
-    openGraph: { title: `${titulo} | 3D Ecoville`, description: desc, url: `/produtos/${p.id}`, images: [{ url: p.foto, width: p.w, height: p.h, alt: p.nome }] },
+    openGraph: { title: `${titulo} | 3D Ecoville`, description: desc, url: `/produtos/${p.id}`, images: [{ url: absoluta(p.foto), width: p.w, height: p.h, alt: p.nome }] },
   };
 }
 
 export default async function PaginaProduto({ params }: Props) {
-  const r = ficha((await params).id);
+  const r = await fichaDaLoja((await params).id);
   if (!r) notFound();
   const { ficha: f, peca: p } = r;
+  const { pecas: PECAS, categorias: OCASIOES, vendas } = r.loja;
+  const PARCELAS = { max: vendas.parcelasMax };
   const oc = OCASIOES.find((o) => p.ocasioes.includes(o.id));
   const outros = PECAS.filter((x) => x.id !== p.id && x.ocasioes.some((o) => p.ocasioes.includes(o)))
     .concat(PECAS.filter((x) => x.id !== p.id && !x.ocasioes.some((o) => p.ocasioes.includes(o))))
@@ -46,12 +50,15 @@ export default async function PaginaProduto({ params }: Props) {
       "@type": "Product",
       name: f.titulo,
       description: [f.chamada, ...f.descricao].join(" "),
-      image: `${SITE_URL}${p.foto}`,
+      image: absoluta(p.foto),
       url: `${SITE_URL}/produtos/${p.id}`,
       brand: { "@type": "Brand", name: "3D Ecoville" },
       manufacturer: { "@id": `${SITE_URL}/#empresa` },
       category: "Impressão 3D",
       ...(f.cores.length ? { color: f.cores.map((c) => c.nome).join(", ") } : {}),
+      ...(p.preco != null
+        ? { offers: { "@type": "Offer", price: p.preco.toFixed(2), priceCurrency: "BRL", availability: "https://schema.org/InStock", url: `${SITE_URL}/produtos/${p.id}`, ...(p.oferta?.fim ? { priceValidUntil: p.oferta.fim.slice(0, 10) } : {}) } }
+        : {}),
     },
     {
       "@context": "https://schema.org",

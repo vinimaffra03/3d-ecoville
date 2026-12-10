@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { linkZap } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import { peca } from "@/data/pecas";
 import { Carretel } from "./Carretel";
 import { useHidratado } from "./useHidratado";
@@ -29,6 +29,7 @@ const FOTOS: { cls: string; txt: string; r: number; rot: number; conteudo: React
 
 export function Ideia() {
   const calmo = useReducedMotion();
+  const { zap: linkZap } = useSite();
   const hidratado = useHidratado();
   const [brinca, setBrinca] = useState(false);
   useEffect(() => { setBrinca(!calmo && matchMedia("(pointer: fine)").matches); }, [calmo]);

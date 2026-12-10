@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, type MouseEvent } from "react";
 import { criarPedido } from "@/app/acoes";
 import { authClient } from "@/lib/auth-client";
-import { CONTATO, FRETE_GRATIS, PARCELAS, linkZap } from "@/data/contato";
+import { useSite } from "@/components/ProvedorSite";
 import type { Ficha } from "@/data/produtos";
 import { Caminhao } from "./Icones";
 import { useFavorito } from "./useFavorito";
@@ -23,6 +23,9 @@ const Ico = {
 
 export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; h: number } }) {
   const calmo = useReducedMotion();
+  const { zap: linkZap, contato: CONTATO, vendas } = useSite();
+  const PARCELAS = { max: vendas.parcelasMax, semJuros: vendas.semJuros };
+  const FRETE_GRATIS = vendas.freteGratis;
   const [cor, setCor] = useState(0);
   const [qtd, setQtd] = useState(1);
   const [fav, alternaFav] = useFavorito(f.id);

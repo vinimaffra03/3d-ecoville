@@ -4,8 +4,7 @@ import { GradeProdutos } from "@/components/GradeProdutos";
 import { JsonLd } from "@/components/JsonLd";
 import { Magnet } from "@/components/Magnet";
 import { TituloImpresso } from "@/components/TituloImpresso";
-import { CONTATO, PARCELAS, linkZap } from "@/data/contato";
-import { PECAS } from "@/data/pecas";
+import { linkZapDe, loja } from "@/lib/loja";
 import { SITE_URL } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Perguntas só com fatos já confirmados pelo dono. Prazo, preço e material entram quando ele informar.
-const PERGUNTAS = [
+const perguntas = (PARCELAS: { max: number }) => [
   { p: "Vocês fazem impressão 3D sob medida em Curitiba?", r: "Sim. Você manda a ideia, uma foto ou a medida da peça pelo WhatsApp, e a gente modela e imprime aqui em Curitiba, na fábrica do Ecoville." },
   { p: "Dá para imprimir o logo da minha empresa ou do meu time?", r: "Dá. O logo sai em relevo, em até duas cores, em chaveiros, tampas, porta-latas e outras peças. Mande a arte em PNG, PDF ou uma foto boa." },
   { p: "Como faço o pedido?", r: "Pelo WhatsApp: conte a peça, a cor e a quantidade. A gente confirma o valor e a entrega e manda o link de pagamento." },
@@ -23,7 +22,11 @@ const PERGUNTAS = [
   { p: "Vocês atendem no local?", r: "A fábrica não recebe visitas. A entrega é combinada pelo WhatsApp, com retirada combinada no Ecoville quando for melhor para você." },
 ];
 
-export default function Impressao3dCuritiba() {
+export default async function Impressao3dCuritiba() {
+  const { pecas: PECAS, contato: CONTATO, vendas } = await loja();
+  const PARCELAS = { max: vendas.parcelasMax };
+  const PERGUNTAS = perguntas(PARCELAS);
+  const linkZap = (msg: string) => linkZapDe(CONTATO.whatsapp, msg);
   const ld = {
     "@context": "https://schema.org",
     "@type": "Service",

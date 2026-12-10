@@ -6,8 +6,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { apagarLogo, salvarEndereco, type Resposta } from "@/app/acoes";
 import { GradeProdutos } from "@/components/GradeProdutos";
 import { useListaFavoritos } from "@/components/useFavorito";
-import { linkZap } from "@/data/contato";
-import { PECAS } from "@/data/pecas";
+import { useSite } from "@/components/ProvedorSite";
 import type { ItemPedido, Status } from "@/db/schema";
 import { NOME_STATUS, dataCurta, reaisDeCentavos } from "@/lib/pedidos";
 
@@ -73,6 +72,7 @@ function Vazio({ titulo, texto, children }: { titulo: string; texto: string; chi
 }
 
 function Pedidos({ lista }: { lista: Pedido[] }) {
+  const { zap: linkZap } = useSite();
   if (!lista.length) {
     return (
       <Vazio titulo="Nenhum pedido ainda" texto="Com a conta aberta, o “Comprar agora” de cada produto guarda o pedido aqui, com o código e o andamento.">
@@ -105,6 +105,7 @@ function Pedidos({ lista }: { lista: Pedido[] }) {
 }
 
 function Favoritos({ ids }: { ids: string[] }) {
+  const { pecas: PECAS } = useSite();
   const pecas = PECAS.filter((x) => ids.includes(x.id));
   if (!pecas.length) {
     return (

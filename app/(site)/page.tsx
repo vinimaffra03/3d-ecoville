@@ -9,13 +9,14 @@ import { Magnet } from "@/components/Magnet";
 import { FioPalavras } from "@/components/FioPalavras";
 import { Showcase } from "@/components/Showcase";
 import { TituloImpresso } from "@/components/TituloImpresso";
-import { linkZap } from "@/data/contato";
-import { OCASIOES, PECAS } from "@/data/pecas";
+import { linkZapDe, loja } from "@/lib/loja";
 
-export default function Inicio() {
+export default async function Inicio() {
+  const { pecas: PECAS, categorias: OCASIOES, contato } = await loja();
+  const linkZap = (msg: string) => linkZapDe(contato.whatsapp, msg);
   return (
     <main>
-      <Abertura />
+      <Abertura whatsapp={contato.whatsapp} />
 
       <TituloImpresso id="pecas">Peças da bancada</TituloImpresso>
       <Showcase pecas={PECAS.slice(0, 4)} />

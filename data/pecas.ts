@@ -1,6 +1,7 @@
 // Catálogo único: home (vitrine, helix, bancada) e a aba Produtos leem daqui.
 // preco em reais (null = "Preço sob consulta" até o dono mandar o valor). Nada de preço, nota ou "vendidos" inventados.
-export type Ocasiao = "churrasco" | "corrida" | "carro" | "empresa" | "futebol" | "presente" | "casa";
+// categorias (ocasiões) agora vêm do banco e o painel cria novas: o id é livre
+export type Ocasiao = string;
 
 export type Peca = {
   id: string;
@@ -17,6 +18,12 @@ export type Peca = {
   /** texto escuro sobre o cartão claro */
   claro?: boolean;
   fatos: string[];
+  /** oferta no ar (vem do painel): preço de antes, título e fim (ISO). `preco` já é o preço da oferta. */
+  oferta?: { de: number; titulo: string; fim: string | null } | null;
+  /** preço por unidade a partir de `min` peças */
+  lote?: { preco: number; min: number } | null;
+  /** prazo próprio do produto (vazio = prazo padrão) */
+  prazo?: string | null;
 };
 
 export const OCASIOES: { id: Ocasiao; nome: string }[] = [

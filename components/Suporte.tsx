@@ -3,9 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { CONTATO, linkZap } from "@/data/contato";
-import { DUVIDAS, type Duvida } from "@/data/duvidas";
-import { PECAS } from "@/data/pecas";
+import { useSite } from "@/components/ProvedorSite";
+import type { Duvida } from "@/data/duvidas";
 import { Envelope, IconeWhats } from "./Icones";
 
 /**
@@ -60,6 +59,7 @@ export function Suporte() {
   const conversa = useRef<HTMLDivElement>(null);
   const relogio = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idTitulo = useId();
+  const { zap: linkZap, contato: CONTATO, duvidas: DUVIDAS, pecas: PECAS } = useSite();
   const { marca, email, telefone } = CONTATO;
   const produto = caminho?.startsWith("/produtos/") ? PECAS.find((p) => p.id === caminho.split("/")[2]) : undefined;
 
