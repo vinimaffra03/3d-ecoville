@@ -1,8 +1,8 @@
 "use server";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { cliente, endereco, favorito, logo, pedido, pedidoEvento, STATUS, type ItemPedido, type Status } from "@/db/schema";
-import { ehAdmin, ligarCliente, sessao } from "@/lib/auth";
+import { cliente, endereco, favorito, logo, pedido, pedidoEvento, type ItemPedido } from "@/db/schema";
+import { ligarCliente, sessao } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { loja } from "@/lib/loja";
 
@@ -13,7 +13,7 @@ async function pecaValida(id: string) {
 
 async function quem() {
   const s = await sessao();
-  return s && db ? { id: s.user.id, nome: s.user.name, email: s.user.email, role: (s.user as { role?: string | null }).role, db } : null;
+  return s && db ? { id: s.user.id, nome: s.user.name, email: s.user.email, db } : null;
 }
 
 /** Junta os favoritos guardados no aparelho com os da conta e devolve a lista final. */
@@ -98,17 +98,5 @@ export async function apagarLogo(id: number): Promise<boolean> {
   await u.db.delete(logo).where(and(eq(logo.id, id), eq(logo.userId, u.id)));
   revalidatePath("/conta");
   return true;
-}
-
-/** Painel do dono: muda o status e o valor de um pedido. */
-export async function atualizarPedido(codigo: string, status: Status, valorReais: string): Promise<Resposta> {
-  const u = await quem();
-  if (!u || !ehAdmin(u)) return { ok: false, msg: "Sem permissão." };
-  if (!STATUS.includes(status)) return { ok: false, msg: "Status inválido." };
-  const v = valorReais.trim() ? Math.round(Number(valorReais.replace(/\./g, "").replace(",", ".")) * 100) : null;
-  if (v !== null && (!Number.isFinite(v) || v < 0)) return { ok: false, msg: "Valor inválido." };
-  await u.db.update(pedido).set({ status, valorCentavos: v, atualizadoEm: new Date() }).where(eq(pedido.codigo, codigo));
-  revalidatePath("/painel");
-  return { ok: true, msg: "Salvo." };
 }
 
