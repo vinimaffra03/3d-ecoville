@@ -1,0 +1,30 @@
+/* Recibo do pedido: folha A4 limpa, legível impressa em preto e branco. */
+.recibo-pagina { min-height: 100dvh; background: var(--fundo); padding: 16px 16px 48px; color: #16201B; }
+.recibo-barra { max-width: 760px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.recibo-barra a { color: var(--tinta); font-size: 14px; }
+.recibo-barra button { min-height: 44px; padding: 0 18px; border-radius: 99px; border: 0; background: var(--verde-fundo); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.recibo { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #DCE3DE; border-radius: 14px; padding: clamp(20px, 5vw, 44px); display: grid; gap: 22px; font-size: 14.5px; line-height: 1.5; }
+.recibo header { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #16201B; padding-bottom: 16px; }
+.recibo header > div:first-child { display: flex; gap: 12px; align-items: center; }
+.recibo header b { font-family: var(--f-titulo), sans-serif; font-size: 20px; display: block; }
+.recibo header span { color: #4C5A53; font-size: 13px; display: block; }
+.recibo-num { text-align: right; }
+.recibo-num b { font-family: var(--f-mono), monospace !important; font-size: 22px !important; }
+.recibo h2 { font-family: var(--f-mono), monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #4C5A53; margin-bottom: 6px; font-weight: 500; }
+.recibo-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.recibo table { width: 100%; border-collapse: collapse; }
+.recibo th { text-align: left; font-family: var(--f-mono), monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #4C5A53; font-weight: 500; border-bottom: 1px solid #16201B; padding: 6px 4px; }
+.recibo td { padding: 8px 4px; border-bottom: 1px solid #E4E9E5; vertical-align: top; }
+.recibo .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recibo tfoot td { border-bottom: 0; padding: 4px; }
+.recibo tfoot .forte td { font-weight: 800; font-size: 17px; border-top: 2px solid #16201B; padding-top: 8px; }
+.recibo ul { list-style: none; display: grid; gap: 4px; }
+.recibo li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #DCE3DE; padding: 4px 0; }
+.recibo-saldo { margin-top: 8px; }
+.recibo footer { border-top: 1px solid #DCE3DE; padding-top: 12px; color: #4C5A53; font-size: 12.5px; display: grid; gap: 4px; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .recibo-pagina { background: #fff; padding: 0; min-height: 0; }
+  .recibo-barra { display: none; }
+  .recibo { border: 0; padding: 0; max-width: none; }
+}
