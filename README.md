@@ -15,24 +15,27 @@ Na Vercel: **Add New → Project → importar `3d-ecoville`**, framework **Next.
 
 ## Onde mexer
 
-| O quê | Arquivo |
+O dia a dia fica no **painel dos sócios** (`/painel`, seção abaixo): produtos, preços, fotos, ofertas, faixa do topo, cupons, contato, regras de venda e dúvidas do chat. Os arquivos `data/*.ts` viraram a **reserva**: o site usa o que está no banco e só cai neles se o banco estiver fora.
+
+| O quê | Onde |
 |---|---|
-| WhatsApp, e-mail, parcelas e frete grátis | `data/contato.ts` |
-| Peças: nome, texto, foto, ocasião, **preço**, cores | `data/pecas.ts` |
+| Produtos, preço, fotos, oferta, publicar ou pausar | Painel → Produtos e Ofertas |
+| WhatsApp, e-mail, Instagram, endereço, parcelas, frete grátis, prazo, Pix, InfiniteTag | Painel → Infos do site |
+| Dúvidas do chat e faixa de aviso no topo | Painel → Infos do site e Ofertas |
 | Cores e espaçamentos | topo de `app/globals.css` (variáveis `--verde`, `--latao`…) |
-| Fotos | `public/img/pecas` (recortadas, .webp) e `public/img/fotos` |
+| Fotos fixas do site | `public/img/pecas` (recortadas, .webp) e `public/img/fotos` |
+| Reserva sem banco (e semente do banco) | `data/contato.ts`, `data/pecas.ts`, `data/produtos.ts`, `data/duvidas.ts` |
 
-- **Preço:** `preco: null` mostra "Preço sob consulta". Com número (ex.: `preco: 49.9`), o cartão mostra o valor.
-- **Parcelas:** `PARCELAS = { max: 12, semJuros: false }` → "em até 12x no cartão" (com preço: "em até 12x de R$ … no cartão"). InfinitePay: quem parcela paga o juro, então nunca "sem juros". O link de pagamento entra depois do visual.
-- **Endereço e Instagram:** `CONTATO.endereco`, `CONTATO.mapa` e `CONTATO.instagram` (rodapé em `components/Rodape.tsx`).
+- **Preço:** produto sem preço mostra "Preço sob consulta". Com preço, o cartão mostra o valor; com oferta ativa, "de R$ X por R$ Y até dd/mm".
+- **Parcelas:** "em até 12x no cartão" (com preço: "em até 12x de R$ … no cartão"). InfinitePay: quem parcela paga o juro, então nunca "sem juros".
 - **Modo escuro:** cores em `:root[data-theme="dark"]` no topo do `globals.css` (grafite, não preto). Segue o sistema; o botão do topo grava a escolha no navegador.
-- **Frete grátis:** `FRETE_GRATIS = true` mostra o selo em todos os cartões. Use `false` se não valer para tudo.
-- **E-mail `example@example.com` é provisório:** trocar em `data/contato.ts`.
+- **Semente:** `node scripts/semente.mjs` gera `db/0003_dados.sql` a partir dos `data/*.ts` (usada uma vez, para o site ficar igual no primeiro dia do banco).
 
-## Informações que faltam (o dono preenche)
+## Informações que faltam (o dono preenche no painel)
 
-- [ ] Preço de cada peça (`data/pecas.ts`)
-- [ ] Regra do frete grátis: todas as peças? só Curitiba? acima de um valor? (`FRETE_GRATIS`)
+- [ ] Preço de cada peça (Produtos)
+- [ ] Regra do frete grátis: todas as peças? só Curitiba? acima de um valor? (Infos do site)
+- [ ] InfiniteTag, para o "Gerar link" de pagamento (Infos do site)
 - [ ] E-mail real e CNPJ
 - [ ] Horário de atendimento e se a fábrica recebe visita
 - [ ] Prazo médio de produção
@@ -79,12 +82,41 @@ O Gallery e o Showcase do Motion+ são pagos: aqui o formato foi refeito com có
 - **Entrar** (`/entrar`): e-mail e senha; o botão do Google aparece sozinho quando as chaves existem. "Esqueci a senha" manda para o WhatsApp até haver domínio próprio com envio de e-mail (Resend).
 - **Minha conta** (`/conta`): Pedidos (com status), Favoritos (o coração grava na conta e no aparelho; os do aparelho sobem no login), Meu logo (PNG, JPG, SVG ou PDF até 2 MB, até 5 arquivos) e Entrega (o CEP preenche a rua pelo ViaCEP).
 - **Comprar agora com a conta aberta** cria o pedido `3E-XXXXXX` como orçamento e manda o código no WhatsApp.
-- **Painel do dono** (`/painel`): todos os pedidos, troca de status e valor, contato e logos do cliente. Só abre para os e-mails da variável `DONOS`; para os outros, 404.
+- **Pedido pelo site:** na página do pedido (`/conta/pedido/<código>`) o cliente vê as etapas, os valores, o que falta pagar, o link de pagamento, o recibo e o andamento. Na aba Senha, troca a própria senha.
 - **Variáveis na Vercel** (Settings → Environment Variables; nunca no código):
-  - `DATABASE_URL`: no console do Neon, projeto `3d-ecoville` → Connect (a string "pooled");
-  - `BETTER_AUTH_SECRET`: um texto aleatório de 32 caracteres ou mais;
-  - `BETTER_AUTH_URL`: `https://3d-ecoville.vercel.app`;
-  - `DONOS`: e-mails do painel, separados por vírgula;
+  - `DATABASE_URL` (**a única obrigatória**): no console do Neon, projeto `3d-ecoville` → Connect (a string "pooled"), marcada como Sensitive, em Production e Preview;
+  - `BETTER_AUTH_SECRET` (opcional): sem ela, a chave do login sai da própria `DATABASE_URL` (HMAC). Trocar a `DATABASE_URL` desconecta todo mundo uma vez;
+  - `BETTER_AUTH_URL` (opcional): sem ela, vale `https://3d-ecoville.vercel.app` na produção e o endereço da prévia nas prévias;
   - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (opcionais): OAuth Client "Web" no Google Cloud, origem `https://3d-ecoville.vercel.app`, redirecionamento `https://3d-ecoville.vercel.app/api/auth/callback/google`.
-- **Sem `DATABASE_URL` ou `BETTER_AUTH_SECRET`**, o site continua no ar: `/entrar` e `/conta` mostram "Área de clientes em construção" com o WhatsApp.
-- **No computador:** `DATABASE_URL` e `BETTER_AUTH_URL=http://localhost:3000` num `.env.local` (fora do git) e `BETTER_AUTH_SECRET` no ambiente.
+- **Sem `DATABASE_URL`**, o site continua no ar com os `data/*.ts`: `/entrar` e `/conta` mostram "Área de clientes em construção" com o WhatsApp.
+- **No computador:** `DATABASE_URL` e `BETTER_AUTH_URL=http://localhost:3000` num `.env.local` (fora do git). Para testar, use um branch do Neon (ex.: `dev`), nunca o principal.
+- `INFINITEPAY_API` existe só para teste local (aponta o link e a conferência para um simulador). Na Vercel, não crie.
+
+## Painel dos sócios (10/12/2026)
+
+`/painel`, só para contas com papel **admin**. Sem login, vai para `/entrar`; cliente comum recebe 404. Ao entrar, o Início diz "Bem-vindo, Vinicius" ou "Bem-vindo, Claudinei". O primeiro acesso obriga a trocar a senha provisória.
+
+| Área | O que faz |
+|---|---|
+| Início | pedidos por status, a receber, recebido no mês, estoque no mínimo, retornos do dia e a atividade dos dois sócios |
+| Pedidos | lista e quadro por status; pedido novo (cliente do site ou do WhatsApp, itens do catálogo ou sob medida, cupom, desconto, frete, prazo, entrega); linha do tempo, mensagens prontas de WhatsApp, recibo e **link da InfinitePay** (restante, sinal ou outro valor) |
+| Clientes | CRM: busca, filtros, ficha com pedidos e total gasto, anotações com autor, próximo contato, senha provisória do cliente, bloquear |
+| Produtos | criar, editar, fotos (reduzidas e em webp no navegador, com "tirar o fundo liso"), categorias, publicar ou pausar, ordem, duplicar |
+| Ofertas | preço promocional com início e fim, e a faixa de aviso do topo |
+| Cupons | percentual ou valor, mínimo, validade, limites, produtos; usos e desconto dado. O cliente digita no "Comprar agora" |
+| Estoque | peças prontas (produto e cor), filamento (gramas, preço do quilo) e insumos; entrada, produção, uso, perda e contagem; mínimo com alerta; **baixa sozinha ao entregar** (voltar o status desfaz) |
+| Financeiro | recebido, taxas, despesas e resultado do mês; a receber com cobrança no WhatsApp; recebimentos; despesas; número da NF anotado à mão |
+| Relatórios | 7 ou 30 dias, mês, mês anterior, ano ou datas; vendido, recebido, ticket médio, clientes novos, gráfico por dia ou semana, funil, produtos e clientes que mais compram, origem, cupons |
+| Planilhas | CSV para o contador (`;`, vírgula decimal, UTF-8 com BOM): pedidos, recebimentos, despesas, clientes, estoque e movimentos |
+| Infos do site | contato, regras de venda, Pix, InfiniteTag, Search Console e dúvidas do chat |
+| Equipe | nome, e-mail e senha de cada sócio; sessões abertas; senha provisória para o outro sócio que esqueceu a dele |
+
+- **InfinitePay:** com a InfiniteTag salva em Infos, o pedido ganha "Gerar link". O aviso chega em `/api/infinitepay` e só vale depois de conferido no `/payment_check` da InfinitePay; o valor conferido tem de cobrir o link (pagamento menor não entra e aparece na linha do tempo do pedido e na atividade); o mesmo pagamento nunca entra duas vezes. A volta do checkout cai em `/pagamento/<código>`, que confere de novo e não mostra dados pessoais.
+- **Cliente de teste:** pedidos dele ficam fora do financeiro e dos relatórios.
+- **Banco:** `db/0002_painel.sql` (tabelas) e `db/0003_dados.sql` (semente), aplicados com `node scripts/migrar.mjs db/0002_painel.sql db/0003_dados.sql` (a `DATABASE_URL` no ambiente, numa transação só). Os dois só acrescentam (`IF NOT EXISTS` e `ON CONFLICT DO NOTHING`).
+
+## Contas
+
+- `node scripts/contas.mjs <saida.json>` cria **Vinicius** e **Claudinei** (admin) e o **Cliente Teste** (`teste@3decoville.com.br`, marcado como teste), com senha provisória forte e troca obrigatória no primeiro acesso. A senha vira hash no script; as senhas ficam só no arquivo de saída, que nunca vai para o git. Conta que já existe não muda (a não ser com `--redefinir`).
+- E-mails provisórios: `vinicius@3decoville.com.br` e `claudinei@3decoville.com.br`. Cada sócio troca pelo pessoal em Painel → Equipe.
+- Esqueceu a senha: o outro sócio gera uma provisória em Equipe. Cliente: o sócio gera em Clientes → ficha → Senha provisória e manda pelo WhatsApp.

@@ -1,8 +1,9 @@
 "use server";
 import { and, eq, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import {
-  cliente, ENTREGAS, estoqueItem, FORMAS, ORIGENS, pagamento, pedido, pedidoEvento, STATUS,
+  cliente, cobranca, ENTREGAS, estoqueItem, FORMAS, ORIGENS, pagamento, pedido, pedidoEvento, STATUS,
   type Entrega, type Forma, type ItemPedido, type Origem, type Status,
 } from "@/db/schema";
 import { conflito, registrar, socioDaAcao, type Resultado, type Socio } from "@/lib/admin";
@@ -10,7 +11,10 @@ import { normalizaCodigo } from "@/lib/cupom";
 import { conferirCupom } from "@/lib/cupom-banco";
 import { centavosDeTexto, reais, total as totalItens } from "@/lib/dinheiro";
 import { darBaixa, desfazerBaixa, lancar } from "@/lib/estoque";
+import { criarLink, handleValido, nsuDoLink } from "@/lib/infinitepay";
+import { loja } from "@/lib/loja";
 import { pagoDoPedido } from "@/lib/painel";
+import { SITE_URL } from "@/data/site";
 import { NOME_STATUS } from "@/lib/pedidos";
 
 // Ações dos pedidos no painel. Toda ação confere o sócio, grava a linha do tempo e a atividade.
@@ -322,4 +326,56 @@ export async function apagarPedido(_: Resultado | null, f: FormData): Promise<Re
   await registrar(eu, "apagou o pedido", p.codigo);
   revalidatePath("/painel", "layout");
   return { ok: true, msg: "Pedido apagado.", volta: "/painel/pedidos" };
+}
+
+/** Endereço do site para a volta e o aviso do checkout: o oficial em produção; o da própria página nas prévias. */
+async function enderecoDoSite() {
+  if (process.env.VERCEL_ENV === "production") return SITE_URL;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : SITE_URL;
+}
+
+/** Link de pagamento da InfinitePay (Pix ou cartão) para o restante, um sinal de 50% ou outro valor. */
+export async function gerarLink(_: Resultado | null, f: FormData): Promise<Resultado> {
+  const eu = await socioDaAcao();
+  const p = await pedidoDoForm(eu, f);
+  if (!p) return { ok: false, msg: "Pedido não encontrado." };
+  if (p.status === "cancelado") return { ok: false, msg: "Pedido cancelado." };
+  const handle = handleValido((await loja()).vendas.infinitepay);
+  if (!handle) return { ok: false, msg: "Cadastre a InfiniteTag em Infos do site para gerar links." };
+  const total = p.valorCentavos;
+  if (total == null) return { ok: false, msg: "Coloque o preço dos itens antes de gerar o link." };
+  const [{ pago }] = await eu.db.select({ pago: pagoDoPedido }).from(pedido).where(eq(pedido.id, p.id));
+  const falta = Math.max(0, total - pago);
+  if (!falta) return { ok: false, msg: "Este pedido já está pago." };
+  const tipo = txt(f, "tipo", 10);
+  let valor = falta;
+  let rotulo = pago ? "restante" : "total";
+  if (tipo === "sinal") { valor = Math.min(falta, Math.round(total / 2)); rotulo = "sinal de 50%"; }
+  if (tipo === "outro") {
+    const v = centavosDeTexto(txt(f, "valor", 20));
+    if (!v || Number.isNaN(v)) return { ok: false, msg: "Coloque o valor do link." };
+    if (v > falta) return { ok: false, msg: `O link não pode passar do que falta (${reais(falta)}).` };
+    valor = v;
+    rotulo = "parcial";
+  }
+  if (valor < 100) return { ok: false, msg: "O valor mínimo do link é R$ 1,00." };
+  const [{ n }] = await eu.db.select({ n: sql<number>`count(*)::int` }).from(cobranca).where(eq(cobranca.pedidoId, p.id));
+  const nsu = nsuDoLink(p.codigo, n + 1);
+  let url: string;
+  try {
+    url = await criarLink({ handle, nsu, valorCentavos: valor, descricao: `3D Ecoville · pedido ${p.codigo} · ${rotulo}`, site: await enderecoDoSite(), volta: `/pagamento/${p.codigo}` });
+  } catch {
+    return { ok: false, msg: "A InfinitePay não respondeu. Confira a InfiniteTag em Infos e tente de novo." };
+  }
+  await eu.db.insert(cobranca).values({ pedidoId: p.id, nsu, valorCentavos: valor, url, autorNome: eu.primeiroNome });
+  if (p.status === "orcamento") {
+    await eu.db.update(pedido).set({ status: "aguardando_pagamento", atualizadoEm: new Date(), atualizadoPor: eu.primeiroNome }).where(eq(pedido.id, p.id));
+    await evento(eu, p.id, "status", `${NOME_STATUS.orcamento} → ${NOME_STATUS.aguardando_pagamento}`, true);
+  }
+  await evento(eu, p.id, "cobranca", `Link de pagamento de ${reais(valor)} (${rotulo}) gerado.`, true);
+  await registrar(eu, "gerou link de pagamento do pedido", p.codigo, reais(valor));
+  revalidatePath(`/painel/pedidos/${p.codigo}`);
+  return { ok: true, msg: `Link de ${reais(valor)} pronto. Mande ao cliente pelo botão do WhatsApp.` };
 }

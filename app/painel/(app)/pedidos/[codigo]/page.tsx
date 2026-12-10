@@ -11,12 +11,15 @@ import { conferirCupom } from "@/lib/cupom-banco";
 import { falta as faltaPagar, NOME_SITUACAO, reais, situacao, total as totalItens } from "@/lib/dinheiro";
 import { MOTIVOS } from "@/lib/estoque";
 import { NOMES_ENTREGA, NOMES_FORMA, NOMES_ORIGEM } from "@/lib/nomes";
+import { handleValido } from "@/lib/infinitepay";
+import { loja } from "@/lib/loja";
 import { dataBr, dataHoraBr, diaBr, hojeBr, mensagemStatus, zapPara } from "@/lib/painel";
 import { catalogoDoEditor } from "@/lib/painel-dados";
 import { NOME_STATUS } from "@/lib/pedidos";
 import {
   anotarPedido, apagarPagamento, apagarPedido, baixaManual, gastarNoPedido, mudarStatus, registrarPagamento, salvarPedido,
 } from "../../../acoes/pedidos";
+import { gerarLink } from "../../../acoes/pedidos";
 
 type P = { params: Promise<{ codigo: string }> };
 
@@ -58,6 +61,7 @@ export default async function Pedido({ params }: P) {
   const msg = mensagemStatus(p.status, p.codigo, cli?.nome ?? "", { falta: falta ? reais(falta) : undefined, link: linkAberto, prazo: p.prazo ? diaBr(p.prazo) : undefined });
   const zap = zapPara(cli?.telefone, msg);
   const prox = PROXIMO[p.status];
+  const tagIp = handleValido((await loja()).vendas.infinitepay);
   const vencido = p.prazo && p.prazo < hojeBr() && !["entregue", "cancelado"].includes(p.status);
   const marcados = p.itens.filter((i) => i.estoque);
   // filamento sugerido: peso da peça × quantidade, quando o produto tem peso cadastrado
@@ -146,6 +150,44 @@ export default async function Pedido({ params }: P) {
                 {falta && total ? <p className="pn-dica">Sinal de 50%: {reais(Math.ceil(total / 2))}. O primeiro pagamento já confirma o pedido.</p> : null}
               </Form>
             </details>
+          </section>
+
+          <section className="pn-cartao" id="link-pagamento">
+            <div className="pn-cartao-topo"><h2>Link de pagamento</h2><span className="cinza">InfinitePay · Pix ou cartão</span></div>
+            {cobrancas.length ? (
+              <ul className="pn-lista" style={{ marginBottom: 12 }}>
+                {cobrancas.map((c) => {
+                  const z = zapPara(cli?.telefone, `Oi${cli?.nome ? `, ${cli.nome.split(" ")[0]}` : ""}! Segue o link para pagar ${reais(c.valorCentavos)} do pedido ${p.codigo} (Pix ou cartão): ${c.url}`);
+                  return (
+                    <li key={c.id}>
+                      <span>
+                        <b>{reais(c.valorCentavos)}</b> <span className={c.pago ? "pn-chip sit-pago" : "pn-chip neutro"}>{c.pago ? "pago" : "aberto"}</span>
+                        <br /><span className="cinza">{dataHoraBr(c.criadoEm)}{c.autorNome ? ` · por ${c.autorNome}` : ""}</span>
+                        <br /><input readOnly value={c.url} aria-label={`Link de ${reais(c.valorCentavos)}`} style={{ marginTop: 6, fontSize: 13 }} />
+                      </span>
+                      {!c.pago && z ? <a className="pn-link-botao zap" href={z} target="_blank" rel="noopener">Mandar no WhatsApp</a> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {!tagIp ? (
+              <p className="pn-dica">Para gerar links, cadastre a InfiniteTag em <Link href="/painel/infos">Infos do site</Link>. O pagamento entra sozinho no pedido, conferido na InfinitePay.</p>
+            ) : total == null ? (
+              <p className="pn-dica">Coloque o preço dos itens para gerar o link.</p>
+            ) : falta && p.status !== "cancelado" ? (
+              <Form acao={gerarLink} botao="Gerar link">
+                <input type="hidden" name="codigo" value={p.codigo} />
+                <fieldset className="pn-escolha">
+                  <legend>Valor do link</legend>
+                  <label className="marcar"><input type="radio" name="tipo" value="restante" defaultChecked /> {pago ? "Restante" : "Total"}: {reais(falta)}</label>
+                  {!pago && total > 200 ? <label className="marcar"><input type="radio" name="tipo" value="sinal" /> Sinal de 50%: {reais(Math.min(falta, Math.round(total / 2)))}</label> : null}
+                  <label className="marcar"><input type="radio" name="tipo" value="outro" /> Outro valor</label>
+                  <label>Outro valor (R$)<small>só com "Outro valor"</small><input name="valor" inputMode="decimal" placeholder="0,00" /></label>
+                </fieldset>
+                <p className="pn-dica">O pagamento entra sozinho no pedido quando a InfinitePay confirma. O primeiro confirma o pedido.</p>
+              </Form>
+            ) : null}
           </section>
 
           <section className="pn-cartao">
