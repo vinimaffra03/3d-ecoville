@@ -6,6 +6,7 @@ import { anotacao, cliente, ORIGENS, pedido, user, type Origem } from "@/db/sche
 import { registrar, socioDaAcao, type Resultado, type Socio } from "@/lib/admin";
 import { auth, ehAdmin } from "@/lib/auth";
 import { TIPOS_NOTA } from "@/lib/nomes";
+import { senhaProvisoria as gerarSenha } from "@/lib/senha";
 
 // CRM: ficha do cliente, anotações, retorno marcado, senha provisória e bloqueio da conta do site.
 
@@ -102,20 +103,13 @@ async function contaDoCliente(eu: Socio, f: FormData) {
   return { c, u } as const;
 }
 
-const LETRAS = "abcdefghjkmnpqrstuvwxyz23456789";
-const senhaNova = () => {
-  const b = crypto.getRandomValues(new Uint8Array(12));
-  const s = Array.from(b, (x) => LETRAS[x % LETRAS.length]).join("");
-  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
-};
-
 /** "Esqueci a senha" pelo WhatsApp: o sócio gera uma senha provisória e manda ao cliente. */
 export async function senhaProvisoria(_: Resultado | null, f: FormData): Promise<Resultado> {
   const eu = await socioDaAcao();
   const r = await contaDoCliente(eu, f);
   if ("erro" in r) return { ok: false, msg: r.erro! };
   if (!auth) return { ok: false, msg: "Login desligado." };
-  const senha = senhaNova();
+  const senha = gerarSenha();
   try {
     await auth.api.setUserPassword({ body: { userId: r.u.id, newPassword: senha }, headers: await headers() });
   } catch {

@@ -472,7 +472,7 @@ button { font: inherit; color: inherit; }
 .fio-apoio .sep { font-size: 9px; }
 .fio-nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fio-nav:focus-within { position: static; width: auto; height: auto; clip-path: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
-.fio-nav a { color: var(--verde-texto); font-weight: 600; }
+.fio-nav a { color: var(--verde-texto); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; }
 
 /* como funciona: camadas empilhando com a rolagem */
 .pilha { position: relative; height: 165vh; margin-bottom: 8px; }
@@ -765,4 +765,52 @@ button { font: inherit; color: inherit; }
 /* celular: a bolha do atendimento sai do caminho enquanto a pessoa digita num campo */
 @media (max-width: 860px) {
   body:has(main input:focus, main select:focus, main textarea:focus) .sp-botao { visibility: hidden; }
+}
+
+/* faixa de aviso do topo (ligada no painel, em Ofertas) */
+.faixa-aviso { display: flex; justify-content: center; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 8px 16px; background: var(--painel); color: #fff; font-size: 14px; line-height: 1.35; text-align: center; position: relative; z-index: 60; }
+.faixa-aviso a { color: var(--luz); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+
+/* oferta, lote e cupom na vitrine e na página do produto */
+.card .de { font-size: 13px; color: var(--cinza); margin-top: 6px; }
+.card .de b, .cp-de b { color: #00A650; font-weight: 700; }
+.card .de + .preco { margin-top: 0; }
+.cp-de { font-size: 15px; color: var(--cinza); }
+.cp-lote { font-size: 14.5px; color: var(--tinta); }
+.cp-cupom { margin-top: 10px; font-size: 14.5px; }
+.cp-cupom summary { cursor: pointer; color: #3483FA; min-height: 36px; display: flex; align-items: center; }
+.cp-cupom div { display: flex; gap: 8px; margin-top: 6px; }
+.cp-cupom input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--linha-forte); border-radius: 8px; font: inherit; text-transform: uppercase; background: var(--cartao); color: var(--tinta); }
+.cp-cupom button { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: #E3EDFB; color: #1F56B8; font: inherit; font-weight: 600; cursor: pointer; }
+.cp-cupom p { margin-top: 6px; font-size: 13.5px; }
+.cp-cupom .ok { color: #00A650; }
+.cp-cupom .erro { color: var(--vermelho); }
+
+.pedido-links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
+/* pedido na área do cliente */
+.voltar-conta { display: inline-flex; color: var(--cinza); font-size: 14px; margin-bottom: 8px; min-height: 32px; align-items: center; }
+.etapas { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 18px 0 22px; counter-reset: etapa; }
+.etapas li { position: relative; padding-top: 14px; font-size: 12.5px; color: var(--cinza); border-top: 4px solid var(--linha-forte); }
+.etapas li.feita { border-color: var(--verde); color: var(--tinta); }
+.etapas li.agora { border-color: var(--verde); color: var(--tinta); font-weight: 700; }
+.mp-grade { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.mp-caixa { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+.mp-caixa h2 { font-family: var(--f-titulo), sans-serif; font-size: 19px; }
+.mp-itens { list-style: none; display: grid; }
+.mp-itens li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+.mp-contas { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.mp-contas dd { text-align: right; }
+.mp-contas .forte { font-weight: 800; font-size: 17px; }
+.mp-contas .falta { color: var(--vermelho); font-weight: 700; }
+.mp-nota { color: var(--cinza); font-size: 14px; }
+.mp-recado { background: var(--luz-2); color: #16201B; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
+.mp-acoes { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+.mp-acoes a { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; }
+.mp-tempo { list-style: none; display: grid; gap: 10px; }
+.mp-tempo li { display: grid; gap: 2px; padding-left: 14px; border-left: 2px solid var(--verde); font-size: 14.5px; }
+.mp-tempo span { color: var(--cinza); font-size: 12.5px; }
+@media (max-width: 760px) {
+  .mp-grade { grid-template-columns: minmax(0, 1fr); }
+  .etapas { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
 }

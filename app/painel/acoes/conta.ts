@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { session, user } from "@/db/schema";
 import { registrar, socio, socioDaAcao, type Resultado } from "@/lib/admin";
-import { auth } from "@/lib/auth";
+import { auth, ehAdmin } from "@/lib/auth";
+import { senhaProvisoria } from "@/lib/senha";
 
 const txt = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 
@@ -50,4 +51,26 @@ export async function encerrarSessao(_: Resultado | null, f: FormData): Promise<
   await eu.db.delete(session).where(and(eq(session.id, id), eq(session.userId, eu.id)));
   await registrar(eu, "encerrou uma sessão aberta");
   return { ok: true, msg: "Sessão encerrada." };
+}
+
+/** Sócio que esqueceu a senha: o outro gera uma provisória (troca obrigatória no próximo acesso). */
+export async function senhaDoSocio(_: Resultado | null, f: FormData): Promise<Resultado> {
+  const eu = await socioDaAcao();
+  if (!auth) return { ok: false, msg: "Login desligado." };
+  const id = txt(f, "id", 100);
+  if (id === eu.id) return { ok: false, msg: "Para a sua senha, use Trocar senha." };
+  const [u] = await eu.db.select().from(user).where(eq(user.id, id)).limit(1);
+  if (!u || !ehAdmin(u)) return { ok: false, msg: "Sócio não encontrado." };
+  const senha = senhaProvisoria();
+  try {
+    await auth.api.setUserPassword({ body: { userId: u.id, newPassword: senha }, headers: await headers() });
+  } catch {
+    return { ok: false, msg: "Não consegui trocar a senha. Tente de novo." };
+  }
+  await eu.db.batch([
+    eu.db.update(user).set({ trocarSenha: true, updatedAt: new Date() }).where(eq(user.id, u.id)),
+    eu.db.delete(session).where(eq(session.userId, u.id)),
+  ]);
+  await registrar(eu, "gerou senha provisória para o sócio", u.name);
+  return { ok: true, msg: `Senha provisória de ${u.name.split(" ")[0]}: ${senha} · Ela aparece só agora. No próximo acesso, o painel pede uma senha nova.` };
 }

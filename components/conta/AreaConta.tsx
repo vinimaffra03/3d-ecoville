@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { apagarLogo, salvarEndereco, type Resposta } from "@/app/acoes";
+import { apagarLogo, salvarEndereco, trocarMinhaSenha, type Resposta } from "@/app/acoes";
 import { GradeProdutos } from "@/components/GradeProdutos";
 import { useListaFavoritos } from "@/components/useFavorito";
 import { useSite } from "@/components/ProvedorSite";
@@ -19,14 +19,15 @@ const ABAS = [
   { id: "favoritos", nome: "Favoritos" },
   { id: "logo", nome: "Meu logo" },
   { id: "entrega", nome: "Entrega" },
+  { id: "senha", nome: "Senha" },
 ] as const;
 type Aba = (typeof ABAS)[number]["id"];
 
-export function AreaConta(p: { abaInicial?: string; pedidos: Pedido[]; favoritos: string[]; logos: Logo[]; endereco: Endereco | null; nome: string }) {
+export function AreaConta(p: { abaInicial?: string; pedidos: Pedido[]; favoritos: string[]; logos: Logo[]; endereco: Endereco | null; nome: string; trocarSenha?: boolean }) {
   const calmo = useReducedMotion();
-  const [aba, setAba] = useState<Aba>(ABAS.some((a) => a.id === p.abaInicial) ? (p.abaInicial as Aba) : "pedidos");
+  const [aba, setAba] = useState<Aba>(p.trocarSenha ? "senha" : ABAS.some((a) => a.id === p.abaInicial) ? (p.abaInicial as Aba) : "pedidos");
   const favs = useListaFavoritos(p.favoritos);
-  const conta: Record<Aba, number | null> = { pedidos: p.pedidos.length, favoritos: favs.length, logo: p.logos.length, entrega: null };
+  const conta: Record<Aba, number | null> = { pedidos: p.pedidos.length, favoritos: favs.length, logo: p.logos.length, entrega: null, senha: null };
   const muda = (a: Aba) => {
     setAba(a);
     try { history.replaceState(null, "", a === "pedidos" ? "/conta" : `/conta?aba=${a}`); } catch { /* sem história */ }
@@ -55,6 +56,7 @@ export function AreaConta(p: { abaInicial?: string; pedidos: Pedido[]; favoritos
           {aba === "favoritos" ? <Favoritos ids={favs} /> : null}
           {aba === "logo" ? <Logos lista={p.logos} /> : null}
           {aba === "entrega" ? <Entrega atual={p.endereco} nome={p.nome} /> : null}
+          {aba === "senha" ? <Senha provisoria={Boolean(p.trocarSenha)} /> : null}
         </motion.section>
       </AnimatePresence>
     </>
@@ -96,7 +98,10 @@ function Pedidos({ lista }: { lista: Pedido[] }) {
           ))}
           <div className="pedido-rodape">
             <span>Feito em {dataCurta(x.criadoEm)}{x.valorCentavos != null ? ` · ${reaisDeCentavos(x.valorCentavos)}` : ""}</span>
-            <a href={linkZap(`Oi! Quero falar sobre o pedido ${x.codigo}.`)} target="_blank" rel="noopener">Falar sobre este pedido</a>
+            <span className="pedido-links">
+              <Link href={`/conta/pedido/${x.codigo}`}>Ver pedido</Link>
+              <a href={linkZap(`Oi! Quero falar sobre o pedido ${x.codigo}.`)} target="_blank" rel="noopener">Falar sobre este pedido</a>
+            </span>
           </div>
         </li>
       ))}
@@ -238,6 +243,33 @@ function Entrega({ atual, nome }: { atual: Endereco | null; nome: string }) {
       </div>
       {estado ? <p className={estado.ok ? "ok-conta" : "erro-login"} role={estado.ok ? "status" : "alert"} tabIndex={-1}>{estado.msg}</p> : null}
       <button className="botao" type="submit" disabled={salvando}>{salvando ? "Salvando…" : atual ? "Atualizar endereço" : "Salvar endereço"}</button>
+    </form>
+  );
+}
+
+function Senha({ provisoria }: { provisoria: boolean }) {
+  const [estado, setEstado] = useState<Resposta | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const router = useRouter();
+  const salva = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    setSalvando(true);
+    const r = await trocarMinhaSenha(null, new FormData(f)).catch(() => ({ ok: false, msg: "Sem conexão agora. Tente de novo." }));
+    setEstado(r);
+    setSalvando(false);
+    if (r.ok) { f.reset(); router.refresh(); }
+  };
+  return (
+    <form onSubmit={salva} className="entrega">
+      <p className="entrega-nota">{provisoria ? "Você entrou com uma senha provisória, enviada pela 3D Ecoville. Troque agora por uma só sua." : "Troque a senha de acesso ao site. As outras sessões abertas são encerradas."}</p>
+      <div className="entrega-grade">
+        <label className="campo larga"><span>Senha atual{provisoria ? " (a provisória)" : ""}</span><input name="atual" type="password" autoComplete="current-password" required /></label>
+        <label className="campo"><span>Senha nova (8 ou mais caracteres)</span><input name="nova" type="password" autoComplete="new-password" minLength={8} required /></label>
+        <label className="campo"><span>Repita a senha nova</span><input name="confirma" type="password" autoComplete="new-password" minLength={8} required /></label>
+      </div>
+      {estado ? <p className={estado.ok ? "ok-conta" : "erro-login"} role={estado.ok ? "status" : "alert"}>{estado.msg}</p> : null}
+      <button className="botao" type="submit" disabled={salvando}>{salvando ? "Salvando…" : "Trocar senha"}</button>
     </form>
   );
 }

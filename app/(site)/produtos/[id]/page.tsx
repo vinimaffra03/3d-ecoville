@@ -83,7 +83,7 @@ export default async function PaginaProduto({ params }: Props) {
 
       <section className="pp-topo">
         <Galeria fotos={f.fotos} nome={f.titulo} />
-        <Compra f={f} foto={{ src: p.foto, w: p.w, h: p.h }} />
+        <Compra f={f} foto={{ src: p.foto, w: p.w, h: p.h }} oferta={p.oferta} lote={p.lote} prazo={p.prazo ?? vendas.prazo} />
       </section>
 
       <section className="pp-bloco" id="caracteristicas">

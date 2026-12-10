@@ -2,7 +2,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useState, type MouseEvent } from "react";
-import { criarPedido } from "@/app/acoes";
+import { criarPedido, verCupom } from "@/app/acoes";
 import { authClient } from "@/lib/auth-client";
 import { useSite } from "@/components/ProvedorSite";
 import type { Ficha } from "@/data/produtos";
@@ -21,7 +21,13 @@ const Ico = {
   local: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>,
 };
 
-export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; h: number } }) {
+type Oferta = { de: number; titulo: string; fim: string | null } | null | undefined;
+
+const diaMes = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+
+export function Compra({ f, foto, oferta, lote, prazo }: {
+  f: Ficha; foto: { src: string; w: number; h: number }; oferta?: Oferta; lote?: { preco: number; min: number } | null; prazo?: string | null;
+}) {
   const calmo = useReducedMotion();
   const { zap: linkZap, contato: CONTATO, vendas } = useSite();
   const PARCELAS = { max: vendas.parcelasMax, semJuros: vendas.semJuros };
@@ -31,9 +37,19 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
   const [fav, alternaFav] = useFavorito(f.id);
   const [copiado, setCopiado] = useState(false);
   const { data: sessao } = authClient.useSession();
+  const [cupom, setCupom] = useState("");
+  const [cupomRes, setCupomRes] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [conferindo, setConferindo] = useState(false);
+  const aplicar = async () => {
+    setConferindo(true);
+    try { setCupomRes(await verCupom(cupom, { peca: f.id, cor: f.cores[cor]?.nome, qtd })); }
+    catch { setCupomRes({ ok: false, msg: "Confirmamos o cupom no WhatsApp." }); }
+    setConferindo(false);
+  };
 
   const corNome = f.cores[cor]?.nome;
-  const resumo = `${f.titulo}${corNome ? ` · Cor: ${corNome}` : ""} · Quantidade: ${qtd}`;
+  const cupomOk = cupomRes?.ok ? cupom.trim().toUpperCase() : "";
+  const resumo = `${f.titulo}${corNome ? ` · Cor: ${corNome}` : ""} · Quantidade: ${qtd}${cupom.trim() ? ` · Cupom: ${cupom.trim().toUpperCase()}` : ""}`;
   const comprar = linkZap(`Oi! Quero comprar pelo site da 3D Ecoville: ${resumo}. Pode me passar o valor e o link de pagamento?`);
   const pedir = linkZap(f.personalizavel ? `Oi! Quero o ${f.titulo} com o meu logo (${qtd} un.). Vou mandar a arte por aqui.` : `Oi! Tenho uma dúvida sobre o ${f.titulo}.`);
   const parcela = f.preco && PARCELAS.max > 1 ? f.preco / PARCELAS.max : null;
@@ -46,7 +62,7 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
     const aba = window.open("", "_blank");
     let link = comprar;
     try {
-      const codigo = await criarPedido({ peca: f.id, cor: corNome, qtd });
+      const codigo = await criarPedido({ peca: f.id, cor: corNome, qtd }, cupomOk || undefined);
       if (codigo) link = linkZap(`Oi! Pedido ${codigo} pelo site da 3D Ecoville: ${resumo}. Pode me passar o valor e o link de pagamento?`);
     } catch { /* sem banco: segue a mensagem sem código */ }
     if (aba) { aba.opener = null; aba.location.href = link; } else location.href = link;
@@ -56,7 +72,14 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
   };
 
   const preco = f.preco ? (
-    <div className="cp-preco"><span className="cp-valor">R$ {reais(f.preco)}</span></div>
+    <div className="cp-preco">
+      {oferta && oferta.de > f.preco ? (
+        <span className="cp-de"><s>R$ {reais(oferta.de)}</s> <b>{Math.round((1 - f.preco / oferta.de) * 100)}% OFF</b>{oferta.titulo ? ` · ${oferta.titulo}` : ""}</span>
+      ) : null}
+      <span className="cp-valor">R$ {reais(f.preco)}</span>
+      {oferta?.fim ? <span className="cp-sub">Oferta até {diaMes(oferta.fim)}</span> : null}
+      {lote ? <span className="cp-lote">R$ {reais(lote.preco)} cada a partir de {lote.min} peças</span> : null}
+    </div>
   ) : (
     <div className="cp-preco"><span className="cp-valor consulta">Sob consulta</span><span className="cp-sub">Orçamento na hora pelo WhatsApp</span></div>
   );
@@ -109,7 +132,7 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
         <p className="cp-cinza">ou retirada combinada no Ecoville, Curitiba</p>
         <div className="cp-sep" />
         <p className="cp-forte">Feito sob encomenda</p>
-        <p className="cp-cinza">A gente imprime depois do pedido, na cor que você escolher.</p>
+        <p className="cp-cinza">A gente imprime depois do pedido, na cor que você escolher.{prazo ? ` Prazo: ${prazo}.` : ""}</p>
         <label className="cp-qtd">
           Quantidade:
           <select value={qtd} onChange={(e) => setQtd(Number(e.target.value))}>
@@ -117,6 +140,16 @@ export function Compra({ f, foto }: { f: Ficha; foto: { src: string; w: number; 
           </select>
         </label>
         <p className="cp-cinza peq">Mais de 10? Preço de lote no WhatsApp.</p>
+        {f.preco ? (
+          <details className="cp-cupom">
+            <summary>Tem cupom?</summary>
+            <div>
+              <input value={cupom} onChange={(e) => { setCupom(e.target.value); setCupomRes(null); }} aria-label="Cupom de desconto" placeholder="Código" maxLength={40} />
+              <button type="button" onClick={aplicar} disabled={!cupom.trim() || conferindo}>{conferindo ? "…" : "Aplicar"}</button>
+            </div>
+            {cupomRes ? <p className={cupomRes.ok ? "ok" : "erro"} role="status">{cupomRes.msg}{cupomRes.ok && !sessao ? " Entre na sua conta para o desconto já sair no pedido, ou mande o código no WhatsApp." : ""}</p> : null}
+          </details>
+        ) : null}
         <a className="cp-comprar" href={comprar} target="_blank" rel="noopener" onClick={compraLogado}>Comprar agora</a>
         <a className="cp-pedir" href={pedir} target="_blank" rel="noopener">{f.personalizavel ? "Mandar meu logo no WhatsApp" : "Tirar dúvida no WhatsApp"}</a>
         <p className="cp-cinza peq centro">Você confirma cor, valor e entrega no WhatsApp e recebe o link de pagamento.</p>

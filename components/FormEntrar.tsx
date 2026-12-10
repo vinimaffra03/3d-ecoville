@@ -38,7 +38,7 @@ const G = (
   </svg>
 );
 
-export function FormEntrar({ ligado, google, volta = "/conta", erroInicial }: { ligado: boolean; google: boolean; volta?: string; erroInicial?: string }) {
+export function FormEntrar({ ligado, google, volta = "/conta", erroInicial, painel = false }: { ligado: boolean; google: boolean; volta?: string; erroInicial?: string; painel?: boolean }) {
   const calmo = useReducedMotion();
   const { zap: linkZap } = useSite();
   const router = useRouter();
@@ -85,21 +85,21 @@ export function FormEntrar({ ligado, google, volta = "/conta", erroInicial }: { 
 
   return (
     <div className="login-caixa">
-      <div className="abas-login" role="tablist" aria-label="Entrar ou criar conta">
+      {painel ? null : <div className="abas-login" role="tablist" aria-label="Entrar ou criar conta">
         {(["entrar", "criar"] as Modo[]).map((m) => (
           <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => { setModo(m); setErro(null); setEsqueci(false); setAviso(false); }}>
             {modo === m ? <motion.span layoutId="aba-login" className="aba-fundo" transition={{ type: "spring", stiffness: 400, damping: 34 }} /> : null}
             <span>{m === "entrar" ? "Entrar" : "Criar conta"}</span>
           </button>
         ))}
-      </div>
+      </div>}
 
       <AnimatePresence mode="wait">
         <motion.form key={modo} onSubmit={enviar} className="campos" {...troca}>
-          <h1 className="tit">{modo === "entrar" ? "Que bom te ver de novo" : "Crie a sua conta"}</h1>
-          <p className="login-sub">{modo === "entrar" ? "Acompanhe seus pedidos e guarde as peças favoritas." : "Leva 1 minuto. Depois é só pedir."}</p>
+          <h1 className="tit">{painel ? "Painel da 3D Ecoville" : modo === "entrar" ? "Que bom te ver de novo" : "Crie a sua conta"}</h1>
+          <p className="login-sub">{painel ? "Entrada dos sócios: use o e-mail e a senha do seu login." : modo === "entrar" ? "Acompanhe seus pedidos e guarde as peças favoritas." : "Leva 1 minuto. Depois é só pedir."}</p>
 
-          {ligado && google ? (
+          {ligado && google && !painel ? (
             <>
               <button type="button" className="botao-google" onClick={comGoogle} disabled={enviando}>{G}Entrar com o Google</button>
               <p className="ou"><span>ou com e-mail</span></p>
@@ -125,7 +125,15 @@ export function FormEntrar({ ligado, google, volta = "/conta", erroInicial }: { 
             : <p className="login-mini">A conta serve para acompanhar pedidos, guardar favoritos, o seu logo e o endereço de entrega.</p>}
 
           <AnimatePresence>
-            {esqueci ? (
+            {esqueci && painel ? (
+              <motion.div key="esqueci-painel" className="aviso-login" role="status" {...abre}>
+                <div>
+                  <b>Peça uma senha provisória ao outro sócio.</b>
+                  <p>No painel, em Equipe, ele gera a senha. No primeiro acesso, o painel pede uma senha nova.</p>
+                </div>
+              </motion.div>
+            ) : null}
+            {esqueci && !painel ? (
               <motion.div key="esqueci" className="aviso-login" role="status" {...abre}>
                 <div>
                   <b>A gente troca a senha pelo WhatsApp.</b>

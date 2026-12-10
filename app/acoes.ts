@@ -1,9 +1,11 @@
 "use server";
 import { and, eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { cliente, endereco, favorito, logo, pedido, pedidoEvento, type ItemPedido } from "@/db/schema";
-import { ligarCliente, sessao } from "@/lib/auth";
+import { cliente, endereco, favorito, logo, pedido, pedidoEvento, user, type ItemPedido } from "@/db/schema";
+import { auth, ligarCliente, sessao } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { conferirCupom } from "@/lib/cupom-banco";
 import { loja } from "@/lib/loja";
 
 // Ações do servidor da área do cliente. Toda ação confere a sessão: sem login, não grava nada.
@@ -42,29 +44,58 @@ function novoCodigo() {
   return "3E-" + Array.from(b, (x) => LETRAS[x % LETRAS.length]).join("");
 }
 
-/** "Comprar agora" com login: grava o pedido como orçamento e devolve o código para a mensagem do WhatsApp. */
-export async function criarPedido(item: { peca: string; cor?: string; qtd: number }): Promise<string | null> {
-  const u = await quem();
+/** Item do pedido com o preço da vitrine (oferta no ar e preço de lote). Sem preço, vira orçamento. */
+async function itemDaLoja(item: { peca: string; cor?: string; qtd: number }) {
   const p = (await loja()).pecas.find((x) => x.id === item.peca);
-  if (!u || !p) return null;
+  if (!p) return null;
   const qtd = Math.min(Math.max(Math.round(Number(item.qtd) || 1), 1), 999);
-  // preço da vitrine (com oferta e preço de lote); sem preço, o pedido entra como orçamento
   const unit = p.preco == null ? null : Math.round((p.lote && qtd >= p.lote.min ? Math.min(p.lote.preco, p.preco) : p.preco) * 100);
-  const itens: ItemPedido[] = [{ peca: p.id, titulo: p.nome, cor: item.cor?.slice(0, 40) || undefined, qtd, precoCentavos: unit }];
+  const i: ItemPedido = { peca: p.id, titulo: p.nome, cor: item.cor?.slice(0, 40) || undefined, qtd, precoCentavos: unit };
+  return i;
+}
+
+async function clienteDe(u: NonNullable<Awaited<ReturnType<typeof quem>>>) {
   let cli = await u.db.select({ id: cliente.id }).from(cliente).where(eq(cliente.userId, u.id)).limit(1);
   if (!cli.length) {
     await ligarCliente(u.id, u.nome, u.email);
     cli = await u.db.select({ id: cliente.id }).from(cliente).where(eq(cliente.userId, u.id)).limit(1);
   }
+  return cli[0]?.id ?? null;
+}
+
+/** "Tem cupom?" na página do produto: confere no servidor e diz quanto desconta. */
+export async function verCupom(codigo: string, item: { peca: string; cor?: string; qtd: number }): Promise<{ ok: boolean; msg: string; descontoCentavos?: number }> {
+  const i = await itemDaLoja(item);
+  if (!i || !db) return { ok: false, msg: "Confirmamos o cupom no WhatsApp." };
+  if (!String(codigo ?? "").trim()) return { ok: false, msg: "Digite o cupom." };
+  const u = await quem();
+  const r = await conferirCupom(db, String(codigo).slice(0, 40), [i], u ? await clienteDe(u) : null);
+  return r.ok ? { ok: true, msg: r.msg, descontoCentavos: r.descontoCentavos } : { ok: false, msg: r.msg };
+}
+
+/** "Comprar agora" com login: grava o pedido como orçamento e devolve o código para a mensagem do WhatsApp. */
+export async function criarPedido(item: { peca: string; cor?: string; qtd: number }, cupomCodigo?: string): Promise<string | null> {
+  const u = await quem();
+  const i = await itemDaLoja(item);
+  if (!u || !i) return null;
+  const itens = [i];
+  const cli = await clienteDe(u);
+  let cupom: string | null = null;
+  let desconto = 0;
+  if (cupomCodigo?.trim()) {
+    const r = await conferirCupom(u.db, cupomCodigo.slice(0, 40), itens, cli);
+    if (r.ok) { cupom = r.codigo; desconto = r.descontoCentavos; }
+  }
+  const valor = i.precoCentavos == null ? null : Math.max(0, i.precoCentavos * i.qtd - desconto);
   for (let tentativa = 0; tentativa < 4; tentativa++) {
     const codigo = novoCodigo();
     const r = await u.db
       .insert(pedido)
-      .values({ codigo, userId: u.id, clienteId: cli[0]?.id ?? null, itens, origem: "site", valorCentavos: unit == null ? null : unit * qtd })
+      .values({ codigo, userId: u.id, clienteId: cli, itens, origem: "site", valorCentavos: valor, cupom, descontoCentavos: desconto })
       .onConflictDoNothing()
       .returning({ id: pedido.id, codigo: pedido.codigo });
     if (r.length) {
-      await u.db.insert(pedidoEvento).values({ pedidoId: r[0].id, tipo: "criado", texto: "Pedido feito pelo site (Comprar agora).", publico: true, autorId: u.id, autorNome: u.nome });
+      await u.db.insert(pedidoEvento).values({ pedidoId: r[0].id, tipo: "criado", texto: `Pedido feito pelo site (Comprar agora)${cupom ? `, com o cupom ${cupom}` : ""}.`, publico: true, autorId: u.id, autorNome: u.nome });
       revalidatePath("/conta");
       return codigo;
     }
@@ -100,3 +131,20 @@ export async function apagarLogo(id: number): Promise<boolean> {
   return true;
 }
 
+
+/** Troca de senha do cliente (inclusive a provisória gerada pelo painel). */
+export async function trocarMinhaSenha(_: Resposta | null, f: FormData): Promise<Resposta> {
+  const u = await quem();
+  if (!u || !auth) return { ok: false, msg: "Sua sessão terminou. Entre de novo." };
+  const atual = String(f.get("atual") ?? "");
+  const nova = String(f.get("nova") ?? "");
+  if (nova.length < 8) return { ok: false, msg: "A senha nova precisa de pelo menos 8 caracteres." };
+  if (nova !== String(f.get("confirma") ?? "")) return { ok: false, msg: "A confirmação não bate com a senha nova." };
+  try {
+    await auth.api.changePassword({ body: { currentPassword: atual, newPassword: nova, revokeOtherSessions: true }, headers: await headers() });
+  } catch {
+    return { ok: false, msg: "A senha atual não confere." };
+  }
+  await u.db.update(user).set({ trocarSenha: false, updatedAt: new Date() }).where(eq(user.id, u.id));
+  return { ok: true, msg: "Senha trocada." };
+}

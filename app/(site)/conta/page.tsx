@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,7 +31,8 @@ export default async function Conta({ searchParams }: Props) {
   if (!s) redirect("/entrar?volta=/conta");
   const uid = s.user.id;
   const [pedidos, favs, logos, [end]] = await Promise.all([
-    db.select().from(pedido).where(eq(pedido.userId, uid)).orderBy(desc(pedido.criadoEm)).limit(50),
+    // pedidos da conta e os lançados pelo painel na ficha ligada a ela (cliente do WhatsApp que criou conta depois)
+    db.select().from(pedido).where(or(eq(pedido.userId, uid), sql`${pedido.clienteId} in (select id from cliente where user_id = ${uid})`)).orderBy(desc(pedido.criadoEm)).limit(50),
     db.select({ p: favorito.pecaId }).from(favorito).where(eq(favorito.userId, uid)),
     db.select({ id: logo.id, nome: logo.nome, tipo: logo.tipo, tamanho: logo.tamanho, criadoEm: logo.criadoEm }).from(logo).where(eq(logo.userId, uid)).orderBy(desc(logo.criadoEm)),
     db.select().from(endereco).where(eq(endereco.userId, uid)).limit(1),
@@ -59,6 +60,7 @@ export default async function Conta({ searchParams }: Props) {
         logos={logos.map((l) => ({ ...l, criadoEm: l.criadoEm.toISOString() }))}
         endereco={end ? { nome: end.nome, telefone: end.telefone, cep: end.cep, rua: end.rua, numero: end.numero, complemento: end.complemento ?? "", bairro: end.bairro, cidade: end.cidade, uf: end.uf } : null}
         nome={s.user.name}
+        trocarSenha={Boolean((s.user as { trocarSenha?: boolean | null }).trocarSenha)}
       />
     </main>
   );

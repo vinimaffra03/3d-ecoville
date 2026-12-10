@@ -198,6 +198,13 @@ a.pn-num:hover { border-color: var(--verde); }
 .pn-tirar[disabled] { opacity: .4; cursor: default; }
 .pn-texto-botao { background: none; border: 0; padding: 0; color: var(--verde-texto); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
 
+/* formulário numa linha (categoria, legenda) */
+.pn-form-linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pn-form-linha > input { flex: 1 1 160px; }
+.pn-form-linha .pn-form-pe { flex: none; }
+.pn-form-linha .pn-botao { min-height: 44px; }
+span.pn-mini { display: inline-block; }
+
 /* blocos que abrem */
 .pn-abrir > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--verde-texto); list-style: none; }
 .pn-abrir > summary::-webkit-details-marker { display: none; }

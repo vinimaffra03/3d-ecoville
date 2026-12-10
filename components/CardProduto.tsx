@@ -60,6 +60,7 @@ export function CardProduto({ p }: { p: Peca }) {
       <div className="corpo">
         <h3 className="t"><Link className="estica" href={`/produtos/${p.id}`}>{p.nome}</Link></h3>
         <span className="marca">Por 3D Ecoville</span>
+        {p.preco && p.oferta && p.oferta.de > p.preco ? <span className="de"><s>R$ {p.oferta.de.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</s> <b>{Math.round((1 - p.preco / p.oferta.de) * 100)}% OFF</b></span> : null}
         {p.preco ? (
           <span className="preco">R$ {inteiro.toLocaleString("pt-BR")}{centavos ? <small>{String(centavos).padStart(2, "0")}</small> : null}</span>
         ) : (

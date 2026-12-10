@@ -4,7 +4,7 @@ import { BotaoAcao, Form } from "@/components/painel/Form";
 import { session, user } from "@/db/schema";
 import { exigirSocio } from "@/lib/admin";
 import { dataHoraBr } from "@/lib/painel";
-import { encerrarSessao, salvarPerfil } from "../../acoes/conta";
+import { encerrarSessao, salvarPerfil, senhaDoSocio } from "../../acoes/conta";
 
 export const metadata: Metadata = { title: "Equipe" };
 
@@ -36,8 +36,9 @@ export default async function Equipe() {
         <section className="pn-cartao">
           <h2>Sócios com acesso</h2>
           <ul className="pn-lista">
-            {socios.map((s) => <li key={s.id}><span><b>{s.nome}</b><br /><span className="cinza">{s.email}</span></span>{s.id === eu.id ? <span className="pn-chip neutro">você</span> : null}</li>)}
+            {socios.map((s) => <li key={s.id}><span><b>{s.nome}</b><br /><span className="cinza">{s.email}</span></span>{s.id === eu.id ? <span className="pn-chip neutro">você</span> : <BotaoAcao acao={senhaDoSocio} texto="Senha provisória" dados={{ id: s.id }} confirmar={`Gerar uma senha provisória para ${s.nome}? A senha atual dele para de valer e as sessões abertas são encerradas.`} />}</li>)}
           </ul>
+          <p className="pn-dica" style={{ marginTop: 12 }}>Esqueceu a senha? O outro sócio gera uma provisória aqui, e o painel pede uma nova no primeiro acesso.</p>
         </section>
         <section className="pn-cartao">
           <h2>Onde você está conectado</h2>
