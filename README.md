@@ -84,7 +84,7 @@ O Gallery e o Showcase do Motion+ são pagos: aqui o formato foi refeito com có
 - **Comprar agora com a conta aberta** cria o pedido `3E-XXXXXX` como orçamento e manda o código no WhatsApp.
 - **Pedido pelo site:** na página do pedido (`/conta/pedido/<código>`) o cliente vê as etapas, os valores, o que falta pagar, o link de pagamento, o recibo e o andamento. Na aba Senha, troca a própria senha.
 - **Variáveis na Vercel** (Settings → Environment Variables; nunca no código):
-  - `DATABASE_URL` (**a única obrigatória**): no console do Neon, projeto `3d-ecoville` → Connect (a string "pooled"), marcada como Sensitive, em Production e Preview;
+  - `DATABASE_URL` (**a única obrigatória**): no console do Neon, projeto `3d-ecoville` → Connect (a string "pooled"), marcada como Sensitive, **só em Production** (prévia com o banco real escreveria nele; sem a variável, a prévia usa os `data/*.ts`). Depois de salvar, faça Redeploy do último deploy de produção: variável nova só vale em deploy novo;
   - `BETTER_AUTH_SECRET` (opcional): sem ela, a chave do login sai da própria `DATABASE_URL` (HMAC). Trocar a `DATABASE_URL` desconecta todo mundo uma vez;
   - `BETTER_AUTH_URL` (opcional): sem ela, vale `https://3d-ecoville.vercel.app` na produção e o endereço da prévia nas prévias;
   - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (opcionais): OAuth Client "Web" no Google Cloud, origem `https://3d-ecoville.vercel.app`, redirecionamento `https://3d-ecoville.vercel.app/api/auth/callback/google`.
