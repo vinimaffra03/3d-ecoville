@@ -208,9 +208,10 @@ async function validar() {
   if (!Array.isArray(ideias)) throw new Error(`falta ${path.join(dirRodada, "ideias.json")} (lista de ideias do agente)`);
   const em = new Date().toISOString();
   const medidas = await lerJson(path.join(dirRodada, "medidas.json"), []);
-  // ideia com parte que caiu por limite da loja (429) é medida de novo: o que já veio está no cache e não paga outra vez
-  const caiuPorLimite = (m) => ["ml", "shopee", "amazon"].some((k) => /GeckoAPI 429/.test(m[k]?.erro ?? ""));
-  const refazer = new Set(medidas.filter(caiuPorLimite).map((m) => m.id));
+  // ideia com parte que caiu do lado da loja (429, 5xx ou operação desligada) é medida de novo na próxima chamada
+  // de "validar": o que já veio está no cache e não paga outra vez
+  const caiu = (m) => ["ml", "shopee", "amazon"].some((k) => /GeckoAPI (429|5\d\d)|desligado nesta rodada/.test(m[k]?.erro ?? ""));
+  const refazer = new Set(medidas.filter(caiu).map((m) => m.id));
   const feitas = new Set(medidas.filter((m) => !refazer.has(m.id)).map((m) => m.id));
   for (const ideia of ideias.slice(0, config.maxIdeias)) {
     if (feitas.has(ideia.id)) continue;
