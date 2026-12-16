@@ -1,6 +1,7 @@
 // Junta ideias.json (agente) + medidas.json (GeckoAPI), pontua e gera o relatório da rodada.
 //   node relatorio.mjs [--dia AAAA-MM-DD]
-// Saída: rodadas/<dia>/resultado.json, rodadas/<dia>/relatorio.html e historico.json atualizado.
+// Saída: rodadas/<dia>/resultado.json, rodadas/<dia>/relatorio.html e historico.json atualizado
+// (em CACA_DADOS quando definido).
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,9 +9,10 @@ import { hoje } from "./gecko.mjs";
 import { ranking } from "./pontuar.mjs";
 
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
+const DADOS = process.env.CACA_DADOS ? path.resolve(process.env.CACA_DADOS) : PASTA;
 const args = process.argv.slice(2);
 const dia = args.includes("--dia") ? args[args.indexOf("--dia") + 1] : hoje();
-const dir = path.join(PASTA, "rodadas", dia);
+const dir = path.join(DADOS, "rodadas", dia);
 const ler = async (f, padrao) => {
   try {
     return JSON.parse(await readFile(f, "utf8"));
@@ -32,7 +34,7 @@ const top = aprovadas.slice(0, config.topRelatorio);
 await writeFile(path.join(dir, "resultado.json"), JSON.stringify({ dia, creditos: creditos.gastos, aprovadas, descartadas }, null, 2) + "\n");
 
 // Histórico: o que já foi visto e o que foi descartado (o agente lê antes da próxima rodada)
-const arqHist = path.join(PASTA, "historico.json");
+const arqHist = path.join(DADOS, "historico.json");
 const hist = await ler(arqHist, { ideias: {} });
 for (const a of aprovadas) hist.ideias[a.id] = { ...(hist.ideias[a.id] ?? {}), nome: a.nome, ultimaRodada: dia, nota: a.nota.total, status: hist.ideias[a.id]?.status === "escolhida" ? "escolhida" : "no-ranking" };
 for (const d of descartadas) hist.ideias[d.id] = { ...(hist.ideias[d.id] ?? {}), nome: d.nome, ultimaRodada: dia, status: "descartada", motivo: d.cortes.join("; ") };

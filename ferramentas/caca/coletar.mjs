@@ -2,6 +2,7 @@
 //   node coletar.mjs descobrir [--simular] [--dia AAAA-MM-DD]
 //     busca na Shopee e no ML os termos de descoberta e grava rodadas/<dia>/descoberta.json
 //   node coletar.mjs validar [--simular] [--dia AAAA-MM-DD]
+// CACA_DADOS=<pasta> muda onde ficam rodadas/ e cache/ (padrão: esta pasta).
 //     lê rodadas/<dia>/ideias.json (escrito pelo agente) e grava rodadas/<dia>/medidas.json
 // O teto de créditos da rodada vale para as duas etapas somadas (rodadas/<dia>/creditos.json).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -10,11 +11,14 @@ import { fileURLToPath } from "node:url";
 import { SemCredito, criarCliente, hoje } from "./gecko.mjs";
 
 const PASTA = path.dirname(fileURLToPath(import.meta.url));
+// Dados da rodada (rodadas/, cache/) ficam em CACA_DADOS quando definido: o repo da 3D Ecoville é público,
+// e as rodadas vão para o repo privado do Viaja Bem (pasta caca-3d/), onde roda o workflow com a chave.
+const DADOS = process.env.CACA_DADOS ? path.resolve(process.env.CACA_DADOS) : PASTA;
 const args = process.argv.slice(2);
 const etapa = args[0];
 const simular = args.includes("--simular");
 const dia = args.includes("--dia") ? args[args.indexOf("--dia") + 1] : hoje();
-const dirRodada = path.join(PASTA, "rodadas", dia);
+const dirRodada = path.join(DADOS, "rodadas", dia);
 const config = JSON.parse(await readFile(path.join(PASTA, "config.json"), "utf8"));
 
 const lerJson = async (f, padrao) => {
@@ -31,7 +35,7 @@ const gravar = async (nome, dados) => {
 
 const arqCreditos = path.join(dirRodada, "creditos.json");
 const jaGasto = (await lerJson(arqCreditos, { gastos: 0 })).gastos;
-const cliente = criarCliente({ teto: config.tetoCreditosRodada - jaGasto, pasta: PASTA, simular, dia });
+const cliente = criarCliente({ teto: config.tetoCreditosRodada - jaGasto, pasta: DADOS, simular, dia });
 
 const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const slugMl = (termo) => semAcento(termo).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
