@@ -120,9 +120,11 @@ async function descobrir() {
   const saida = { dia, termos: [], anuncios: [], erros: [] };
   for (const termo of config.descoberta.termos) {
     saida.termos.push(termo);
-    const shopee = await chamar({ target: "shopee.com.br", type: "plp", keyword: termo });
-    if (shopee.erro) saida.erros.push({ termo, canal: "shopee", erro: shopee.erro });
-    else saida.anuncios.push(...anuncios(shopee, "shopee", em));
+    if (config.canais?.shopee !== false) {
+      const shopee = await chamar({ target: "shopee.com.br", type: "plp", keyword: termo });
+      if (shopee.erro) saida.erros.push({ termo, canal: "shopee", erro: shopee.erro });
+      else saida.anuncios.push(...anuncios(shopee, "shopee", em));
+    }
     const url = `https://lista.mercadolivre.com.br/${slugMl(termo)}`;
     const ml = await chamar({ target: "mercadolivre.com.br", type: "plp", url });
     if (ml.erro) saida.erros.push({ termo, canal: "mercadolivre", erro: ml.erro });
@@ -168,8 +170,9 @@ async function validarIdeia(ideia, em) {
     };
   }
   // Shopee: a busca pela GeckoAPI traz avaliações por anúncio; vendidos vieram nulos em dez/2026 (fica o campo, se voltar)
-  const sp = await chamar({ target: "shopee.com.br", type: "plp", keyword: ideia.termo });
-  if (sp.erro) m.shopee = { erro: sp.erro, em };
+  const sp = config.canais?.shopee === false ? { desligado: true } : await chamar({ target: "shopee.com.br", type: "plp", keyword: ideia.termo });
+  if (sp.desligado) m.shopee = null;
+  else if (sp.erro) m.shopee = { erro: sp.erro, em };
   else {
     const lista = anuncios(sp, "shopee", em).filter((a) => !a.patrocinado);
     const comVendidos = lista.filter((a) => a.vendidos != null);

@@ -134,5 +134,11 @@
       "arma",
       "pistola"
     ]
+  },
+  "canais": {
+    "_nota": "Decisão do dono em 16/12/2026: seguir sem a Shopee (a GeckoAPI não traz vendidos de lá, cada busca custa 5 créditos e deu erro 502 em 9 de 15 ideias). true liga de novo.",
+    "shopee": false,
+    "mercadolivre": true,
+    "amazon": true
   }
 }
