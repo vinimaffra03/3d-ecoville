@@ -28,7 +28,9 @@ const medidas = await ler(path.join(dir, "medidas.json"), []);
 const creditos = await ler(path.join(dir, "creditos.json"), { gastos: 0 });
 const porId = new Map(medidas.map((m) => [m.id, m]));
 const juntas = ideias.map((i) => ({ ...i, ...(porId.get(i.id) ?? {}), medida: porId.has(i.id) }));
-const { aprovadas, descartadas } = ranking(juntas, config);
+// ideia sem medida ainda (validação em andamento) fica fora do ranking e dos descartes
+const pendentes = juntas.filter((j) => !j.medida);
+const { aprovadas, descartadas } = ranking(juntas.filter((j) => j.medida), config);
 const top = aprovadas.slice(0, config.topRelatorio);
 
 await writeFile(path.join(dir, "resultado.json"), JSON.stringify({ dia, creditos: creditos.gastos, aprovadas, descartadas }, null, 2) + "\n");
@@ -102,6 +104,7 @@ function cartao(a, i) {
   return `<article class="cartao">
   <header><span class="pos">${i + 1}</span><div><h3>${esc(a.nome)}</h3><p class="termo">busca: “${esc(a.termo)}”</p></div><span class="nota">${a.nota.total}<small>/100</small></span></header>
   ${barra(a.nota)}
+  <p class="onde"><b>Onde vender:</b> ${esc((a.ondeVender ?? []).join(", "))}${a.soDireta ? " (no Mercado Livre e na Shopee a taxa come a margem)" : ""}</p>
   ${a.porque ? `<p>${esc(a.porque)}</p>` : ""}
   <h4>Por que vende</h4><ul class="sinais">${sinais(a)}</ul>
   <h4>Custo de imprimir (estimado)</h4>
@@ -164,6 +167,9 @@ td+td{white-space:nowrap}
 a{color:inherit;text-underline-offset:2px}
 .scroll{overflow-x:auto}
 .descartes li{margin:.35rem 0}
+.ranking li small{display:block;color:var(--meio);font-size:13px}
+.onde{margin:.6rem 0 0}
+.aviso{border-left:4px solid var(--latao);padding:.6rem .9rem;background:var(--card);margin:0}
 .rodape{color:var(--meio);font-size:14px}
 .rodape p{margin:.4rem 0;max-width:75ch}
 @media(max-width:600px){.ranking li{grid-template-columns:minmax(0,1fr) 2.5em}.ranking li .barra{grid-column:1/-1;order:3}table{font-size:13px}}
@@ -176,16 +182,17 @@ a{color:inherit;text-underline-offset:2px}
 </div></section>
 <section class="band"><div class="wrap">
 <h2>Ranking</h2>
-<ol class="ranking">${top.map((a) => `<li><span>${esc(a.nome)}</span>${barra(a.nota)}<span class="n">${a.nota.total}</span></li>`).join("")}</ol>
+<ol class="ranking">${top.map((a) => `<li><span>${esc(a.nome)}${a.soDireta ? `<small>só Instagram + site</small>` : ""}</span>${barra(a.nota)}<span class="n">${a.nota.total}</span></li>`).join("")}</ol>
 <p class="legenda">${PARTES.map(([k, nome, max]) => `<span><i class="p-${k}"></i>${nome} (até ${max})</span>`).join("")}</p>
 </div></section>
 <section class="band"><div class="wrap cartoes">${top.map(cartao).join("")}</div></section>
+${pendentes.length ? `<section class="band"><div class="wrap"><p class="aviso"><b>${creditos.parou ? "Sem medição nesta rodada" : "Ainda em medição"}:</b> ${pendentes.map((p) => esc(p.nome)).join(", ")}. ${creditos.parou ? `Motivo: ${esc(creditos.parou)}.` : "O relatório é atualizado nesta mesma página quando a medição terminar."}</p></div></section>` : ""}
 <section class="band"><div class="wrap">
 <h2>Descartadas e por quê</h2>
 <ul class="descartes">${descartadas.length ? descartadas.map((d) => `<li><b>${esc(d.nome)}</b>: ${esc(d.cortes.join("; "))}</li>`).join("") : "<li>Nenhuma.</li>"}</ul>
 </div></section>
 <section class="band rodape"><div class="wrap">
-<p><b>Como ler.</b> Demanda vem das faixas de vendidos que o próprio Mercado Livre mostra (“+5 mil vendidos” conta como 5.000, um piso), das avaliações dos 2 primeiros anúncios do ML e das avaliações somadas na Shopee (a Shopee não mostrou vendidos pela GeckoAPI nesta rodada; avaliação é indício, não venda). Instagram e TikTok entram como sinal qualitativo de busca na web. Custo de impressão e gramas são estimativas até a peça ser fatiada de verdade. A coluna “Instagram + site” é o preço mediano do marketplace sem as taxas: serve para comparar, não é um preço observado.</p>
+<p><b>Como ler.</b> Demanda vem das faixas de vendidos que o próprio Mercado Livre mostra (“+5 mil vendidos” conta como 5.000, um piso), das avaliações dos 2 primeiros anúncios do ML e das avaliações somadas na Shopee (a Shopee não mostrou vendidos pela GeckoAPI nesta rodada; avaliação é indício, não venda). Instagram e TikTok entram como sinal qualitativo de busca na web. Custo de impressão e gramas são estimativas até a peça ser fatiada de verdade. Um produto entra no ranking quando passa nos cortes em algum canal (margem de ${config.limites.margemMinPct}% e lucro de ${reais(config.limites.lucroMinCentavos)} por peça); se só passa na venda direta, aparece como “só Instagram + site” e leva metade dos pontos de margem, porque depende de tráfego próprio. A coluna “Instagram + site” é o preço mediano do marketplace sem as taxas: serve para comparar, não é um preço observado.</p>
 <p><b>Taxas a conferir.</b> Mercado Livre ${tx.mercadolivre.modalidade} ${tx.mercadolivre.comissaoPct}% (${esc(tx.mercadolivre.comissaoFaixa)}) + ${reais(tx.mercadolivre.custoFixoCentavos)} abaixo de ${reais(tx.mercadolivre.custoFixoAbaixoDeCentavos)}. ${esc(tx.mercadolivre.custoFixoNota)} Shopee ${tx.shopee.conta}: ${tx.shopee.faixas.map((f) => `${f.comissaoPct}% + ${reais(f.fixoCentavos)} até ${reais(f.ateCentavos)}`).join("; ")}. ${esc(tx.shopee.faixasNota)} Fontes de ${dataBr(tx.conferidoEm)}: ${[...tx.mercadolivre.fontes, ...tx.shopee.fontes].map((u, i) => link(u, `[${i + 1}]`)).join(" ")}.</p>
 <p><b>Cortes automáticos.</b> Marca ou personagem licenciado, brinquedo infantil (INMETRO), contato com alimento, peça de segurança, modelo 3D com licença NC, peça maior que a mesa (${config.limites.mesaMm} mm) ou acima de ${config.limites.horasMax} h, margem abaixo de ${config.limites.margemMinPct}% ou lucro abaixo de ${reais(config.limites.lucroMinCentavos)} por peça.</p>
 </div></section>`;

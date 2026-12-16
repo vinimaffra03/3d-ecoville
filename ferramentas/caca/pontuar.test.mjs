@@ -67,8 +67,13 @@ test("avaliar: margens por canal e nota de 0 a 100", () => {
   assert.equal(a.margens.direta.lucro, 2990 - 1345);
   assert.ok(a.nota.total >= 0 && a.nota.total <= 100);
   assert.equal(a.nota.canaisComSinal, 2);
-  // margem de marketplace abaixo de 40% derruba a ideia, com o motivo
-  assert.match(a.cortes[0], /margem baixa/);
+  // marketplace abaixo de 40%, mas a venda direta passa: fica, marcada como só Instagram + site
+  assert.deepEqual(a.cortes, []);
+  assert.equal(a.soDireta, true);
+  assert.deepEqual(a.ondeVender, ["Instagram + site"]);
+  // nenhum canal passa: cai, com o motivo
+  const barato = avaliar({ ...base, ml: { ...base.ml, precos: [1500] }, shopee: { precos: [1500] } }, config);
+  assert.match(barato.cortes[0], /margem baixa em todos os canais|lucro por peça baixo/);
 });
 
 test("ranking: aprovadas por nota, descartadas com motivo", () => {

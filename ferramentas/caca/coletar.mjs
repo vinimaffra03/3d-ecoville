@@ -235,6 +235,7 @@ try {
   }
 } catch (e) {
   resumo = `parou: ${e.message}`;
+  if (e instanceof SemCredito) base.parou = e.message; // o relatório mostra por que a rodada ficou incompleta
   process.exitCode = 1;
 } finally {
   await salvarCreditos();

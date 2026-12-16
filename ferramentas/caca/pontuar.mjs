@@ -76,7 +76,7 @@ const limitar = (n, max) => Math.max(0, Math.min(max, n));
 const log10 = (n) => Math.log10(1 + Math.max(0, n ?? 0));
 
 /** Nota de 0 a 100: demanda (40) + margem (30) + concorrência (15) + encaixe (15). */
-export function nota(ideia, melhorMargemPct, config) {
+export function nota(ideia, melhorMargemPct, config, { soDireta = false } = {}) {
   // Shopee: vendidos quando vierem; sem eles, as avaliações somadas da busca
   const vendidosShopee = ideia.shopee?.vendidosSoma ?? 0;
   const avaliacoesShopee = ideia.shopee?.avaliacoesSoma ?? 0;
@@ -93,7 +93,8 @@ export function nota(ideia, melhorMargemPct, config) {
   );
 
   const min = config.limites.margemMinPct;
-  const margemPts = melhorMargemPct == null || melhorMargemPct < min ? 0 : limitar(10 + ((melhorMargemPct - min) / (70 - min)) * 20, 30);
+  const margemCheia = melhorMargemPct == null || melhorMargemPct < min ? 0 : limitar(10 + ((melhorMargemPct - min) / (70 - min)) * 20, 30);
+  const margemPts = soDireta ? margemCheia / 2 : margemCheia;
 
   const conc3d = ideia.ml?.concorrentes3d;
   const concorrencia = conc3d == null ? 7 : limitar(15 - (conc3d / 20) * 15, 15);
@@ -125,19 +126,24 @@ export function avaliar(ideia, config) {
     shopee: margem(precoShopee, taxaShopee(precoShopee, config.taxas.shopee), total),
     direta: margem(precoRef, 0, total),
   };
+  const { margemMinPct: min, lucroMinCentavos: lucroMin } = config.limites;
+  const passa = (m) => m && m.pct >= min && m.lucro >= lucroMin;
+  // Onde vender: os marketplaces que passam na margem e no lucro; sem nenhum, a venda direta (Instagram + site),
+  // que entra com metade dos pontos de margem porque depende de tráfego próprio
+  const canais = [["mercadolivre", "Mercado Livre"], ["shopee", "Shopee"]].filter(([k]) => passa(margens[k])).map(([, nome]) => nome);
+  const soDireta = !canais.length && passa(margens.direta);
   const marketplaces = [margens.mercadolivre, margens.shopee].filter(Boolean);
   const melhorMarketplace = marketplaces.length ? Math.max(...marketplaces.map((m) => m.pct)) : null;
-  const melhor = melhorMarketplace ?? margens.direta?.pct ?? null;
   const motivos = cortes(ideia, config);
-  const lucroMax = Math.max(...Object.values(margens).filter(Boolean).map((m) => m.lucro), -Infinity);
-  if (!motivos.length && custo && melhor != null && melhor < config.limites.margemMinPct) {
-    motivos.push(`margem baixa (${melhor}% < ${config.limites.margemMinPct}%)`);
-  } else if (!motivos.length && custo && Number.isFinite(lucroMax) && lucroMax < config.limites.lucroMinCentavos) {
-    motivos.push(`lucro por peça baixo (R$ ${(lucroMax / 100).toFixed(2).replace(".", ",")})`);
-  }
   if (!motivos.length && precoRef == null) motivos.push("sem preço medido em nenhum canal");
-  const n = nota(ideia, melhor, config);
-  return { ...ideia, custo, precos: { mercadolivre: precoMl, shopee: precoShopee, amazon: precoAmazon }, margens, nota: n, cortes: motivos };
+  else if (!motivos.length && custo && !canais.length && !soDireta) {
+    const melhor = Math.max(melhorMarketplace ?? -Infinity, margens.direta?.pct ?? -Infinity);
+    const lucroMax = Math.max(...Object.values(margens).filter(Boolean).map((m) => m.lucro), -Infinity);
+    motivos.push(melhor < min ? `margem baixa em todos os canais (${melhor}% < ${min}%)` : `lucro por peça baixo (R$ ${(lucroMax / 100).toFixed(2).replace(".", ",")})`);
+  }
+  const ondeVender = canais.length ? [...canais, "Instagram + site"] : soDireta ? ["Instagram + site"] : [];
+  const n = nota(ideia, canais.length ? melhorMarketplace : soDireta ? margens.direta.pct : melhorMarketplace, config, { soDireta });
+  return { ...ideia, custo, precos: { mercadolivre: precoMl, shopee: precoShopee, amazon: precoAmazon }, margens, ondeVender, soDireta, nota: n, cortes: motivos };
 }
 
 export function ranking(ideias, config) {
