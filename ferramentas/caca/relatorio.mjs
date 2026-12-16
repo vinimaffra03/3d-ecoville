@@ -93,7 +93,7 @@ function margens(a) {
     ["Mercado Livre", a.margens.mercadolivre, "Clássico, a conferir"],
     ["Shopee", a.margens.shopee, a.precos.shopee && !a.margens.shopee ? "faixa de taxa não conferida" : "CNPJ, a conferir"],
     ["Instagram + site", a.margens.direta, "venda direta, sem taxa de marketplace"],
-  ];
+  ].filter(([nome]) => nome !== "Shopee" || config.canais?.shopee !== false);
   return `<div class="scroll"><table><thead><tr><th>Canal</th><th>Preço mediano</th><th>Taxas</th><th>Lucro por peça</th><th>Margem</th></tr></thead><tbody>${linhas
     .map(([nome, m, nota]) => `<tr><td>${nome}<small>${nota}</small></td><td>${reais(m?.preco)}</td><td>${reais(m?.taxa)}</td><td class="${m && m.lucro < 0 ? "neg" : ""}">${reais(m?.lucro)}</td><td>${m ? `${m.pct}%` : "—"}</td></tr>`)
     .join("")}</tbody></table></div>`;
