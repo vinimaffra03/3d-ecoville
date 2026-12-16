@@ -34,8 +34,21 @@ const gravar = async (nome, dados) => {
 };
 
 const arqCreditos = path.join(dirRodada, "creditos.json");
-const jaGasto = (await lerJson(arqCreditos, { gastos: 0 })).gastos;
+const base = await lerJson(arqCreditos, { gastos: 0, chamadas: [] });
+const jaGasto = base.gastos;
 const cliente = criarCliente({ teto: config.tetoCreditosRodada - jaGasto, pasta: DADOS, simular, dia });
+// grava o gasto a cada passo (e se o processo for interrompido), para nunca perder a conta da rodada
+const salvarCreditos = async () => {
+  if (simular) return;
+  const chamadas = (base.chamadas ?? []).concat(cliente.log.map(({ op, creditos, status, cache }) => ({ op, creditos, status, cache })));
+  await gravar("creditos.json", { ...base, gastos: jaGasto + cliente.gastos, teto: config.tetoCreditosRodada, chamadas });
+};
+for (const sinal of ["SIGINT", "SIGTERM"]) {
+  process.on(sinal, async () => {
+    await salvarCreditos();
+    process.exit(130);
+  });
+}
 
 const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const slugMl = (termo) => semAcento(termo).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -64,8 +77,10 @@ function numero(obj, nomes) {
 
 const itensDe = (json) => json?.data?.items ?? json?.data?.products ?? json?.data?.results ?? [];
 const precoDe = (it) => centavos(it.price ?? it.cashPrice ?? it.salePrice ?? it.priceMin ?? it.currentPrice);
-const vendidosDe = (it) => numero(it, ["soldCount", "sold", "historicalSold", "sales", "salesCount", "soldQuantity", "sold_quantity", "vendidos"]);
+// ML: soldCountReported/soldCountLowerBound são a faixa que o próprio ML mostra ("+5 mil vendidos"), um piso, não o total.
+const vendidosDe = (it) => numero(it, ["soldCount", "soldCountReported", "soldCountLowerBound", "soldCountText", "sold", "historicalSold", "sales", "salesCount", "soldQuantity", "sold_quantity", "vendidos"]);
 const avaliacoesDe = (it) => numero(it, ["aggregateRating.reviewCount", "aggregateRating.ratingCount", "reviewCount", "ratingCount", "reviews"]);
+const estrelasDe = (it) => numero(it, ["aggregateRating.ratingValue", "aggregateRating.rating", "rating", "ratingStar"]);
 const eh3d = (titulo) => /(^|[^a-z0-9])3\s?d([^a-z0-9]|$)|impress[aã]o 3|impresso em 3/i.test(semAcento(titulo));
 
 const falhas = {};
@@ -76,7 +91,8 @@ async function chamar(corpo) {
     return await cliente.extrair(corpo);
   } catch (e) {
     if (e instanceof SemCredito) throw e;
-    falhas[op] = (falhas[op] ?? 0) + 1;
+    // limite da loja (429) depois das novas tentativas não desliga a operação: a próxima ideia tenta de novo
+    if (!/GeckoAPI 429/.test(e.message)) falhas[op] = (falhas[op] ?? 0) + 1;
     return { erro: e.message };
   }
 }
@@ -89,6 +105,9 @@ function anuncios(json, canal, em) {
       preco: precoDe(it),
       vendidos: vendidosDe(it),
       avaliacoes: avaliacoesDe(it),
+      estrelas: estrelasDe(it),
+      maisVendido: it.isBestSeller === true,
+      patrocinado: it.isSponsored === true || it.sponsored === true,
       vendedor: it.sellerName ?? it.shopName ?? it.seller?.name ?? null,
       url: it.url ?? it.offerUrl ?? it.productUrl ?? null,
       em,
@@ -108,6 +127,7 @@ async function descobrir() {
     const ml = await chamar({ target: "mercadolivre.com.br", type: "plp", url });
     if (ml.erro) saida.erros.push({ termo, canal: "mercadolivre", erro: ml.erro });
     else saida.anuncios.push(...anuncios(ml, "mercadolivre", em));
+    await salvarCreditos();
   }
   saida.anuncios.sort((a, b) => (b.vendidos ?? -1) - (a.vendidos ?? -1));
   await gravar("descoberta.json", saida);
@@ -116,47 +136,52 @@ async function descobrir() {
 
 async function validarIdeia(ideia, em) {
   const m = { id: ideia.id };
-  // Mercado Livre: busca + os 3 primeiros anúncios abertos (avaliações)
+  // Mercado Livre: busca (preços e faixas de vendidos) + os 2 primeiros anúncios abertos (avaliações)
   const urlMl = `https://lista.mercadolivre.com.br/${slugMl(ideia.termo)}`;
   const plp = await chamar({ target: "mercadolivre.com.br", type: "plp", url: urlMl });
   if (plp.erro) m.ml = { erro: plp.erro, url: urlMl, em };
   else {
     const lista = anuncios(plp, "mercadolivre", em);
-    const top = lista.slice(0, 3);
+    const organicos = lista.filter((a) => !a.patrocinado);
+    const top10 = organicos.slice(0, 10);
+    // anúncio aberto (1 crédito cada) só dos 2 primeiros: traz o nº de avaliações, que a busca não mostra
     const avaliacoesTop = [];
-    const vendidosTop = [];
-    for (const a of top) {
+    for (const a of organicos.slice(0, 2)) {
       if (!a.url) continue;
       const pdp = await chamar({ target: "mercadolivre.com.br", type: "pdp", url: a.url });
       if (pdp.erro) continue;
       avaliacoesTop.push(avaliacoesDe(pdp.data ?? {}) ?? 0);
-      const v = vendidosDe(pdp.data ?? {});
-      if (v != null) vendidosTop.push(v);
     }
+    const comVendidos = top10.filter((a) => a.vendidos != null);
     m.ml = {
       url: urlMl,
       em,
       anuncios: lista.length,
-      precos: lista.map((a) => a.preco).filter(Boolean),
+      precos: organicos.map((a) => a.preco).filter(Boolean),
       vendedores: new Set(lista.map((a) => a.vendedor).filter(Boolean)).size,
       concorrentes3d: lista.filter((a) => eh3d(a.titulo)).length,
+      maisVendidos: lista.filter((a) => a.maisVendido).length,
       avaliacoesTop,
-      vendidosSoma: vendidosTop.length ? vendidosTop.reduce((s, n) => s + n, 0) : null,
-      exemplos: top.map(({ titulo, preco, url }) => ({ titulo, preco, url })),
+      // soma das faixas "+N vendidos" dos 10 primeiros anúncios orgânicos (piso, não total)
+      vendidosSoma: comVendidos.length ? comVendidos.reduce((s, a) => s + a.vendidos, 0) : null,
+      exemplos: top10.slice(0, 3).map(({ titulo, preco, vendidos, url }) => ({ titulo, preco, vendidos, url })),
     };
   }
-  // Shopee: vendidos somados dos resultados
+  // Shopee: a busca pela GeckoAPI traz avaliações por anúncio; vendidos vieram nulos em dez/2026 (fica o campo, se voltar)
   const sp = await chamar({ target: "shopee.com.br", type: "plp", keyword: ideia.termo });
   if (sp.erro) m.shopee = { erro: sp.erro, em };
   else {
-    const lista = anuncios(sp, "shopee", em);
+    const lista = anuncios(sp, "shopee", em).filter((a) => !a.patrocinado);
+    const comVendidos = lista.filter((a) => a.vendidos != null);
     m.shopee = {
       url: `https://shopee.com.br/search?keyword=${encodeURIComponent(ideia.termo)}`,
       em,
       anuncios: lista.length,
       precos: lista.map((a) => a.preco).filter(Boolean),
-      vendidosSoma: lista.reduce((s, a) => s + (a.vendidos ?? 0), 0),
-      exemplos: lista.slice(0, 3).map(({ titulo, preco, vendidos, url }) => ({ titulo, preco, vendidos, url })),
+      vendidosSoma: comVendidos.length ? comVendidos.reduce((s, a) => s + a.vendidos, 0) : null,
+      avaliacoesSoma: lista.reduce((s, a) => s + (a.avaliacoes ?? 0), 0),
+      concorrentes3d: lista.filter((a) => eh3d(a.titulo)).length,
+      exemplos: [...lista].sort((a, b) => (b.avaliacoes ?? 0) - (a.avaliacoes ?? 0)).slice(0, 3).map(({ titulo, preco, avaliacoes, url }) => ({ titulo, preco, avaliacoes, url })),
     };
   }
   // Amazon: só quando o agente marcar a ideia (produto que vende lá)
@@ -183,11 +208,18 @@ async function validar() {
   if (!Array.isArray(ideias)) throw new Error(`falta ${path.join(dirRodada, "ideias.json")} (lista de ideias do agente)`);
   const em = new Date().toISOString();
   const medidas = await lerJson(path.join(dirRodada, "medidas.json"), []);
-  const feitas = new Set(medidas.map((m) => m.id));
+  // ideia com parte que caiu por limite da loja (429) é medida de novo: o que já veio está no cache e não paga outra vez
+  const caiuPorLimite = (m) => ["ml", "shopee", "amazon"].some((k) => /GeckoAPI 429/.test(m[k]?.erro ?? ""));
+  const refazer = new Set(medidas.filter(caiuPorLimite).map((m) => m.id));
+  const feitas = new Set(medidas.filter((m) => !refazer.has(m.id)).map((m) => m.id));
   for (const ideia of ideias.slice(0, config.maxIdeias)) {
     if (feitas.has(ideia.id)) continue;
-    medidas.push(await validarIdeia(ideia, em));
+    const nova = await validarIdeia(ideia, em);
+    const i = medidas.findIndex((m) => m.id === ideia.id);
+    if (i >= 0) medidas[i] = nova;
+    else medidas.push(nova);
     await gravar("medidas.json", medidas); // grava a cada ideia: um teto atingido não perde o que já foi pago
+    await salvarCreditos();
   }
   return `validação: ${medidas.length} ideias medidas`;
 }
@@ -204,6 +236,6 @@ try {
   resumo = `parou: ${e.message}`;
   process.exitCode = 1;
 } finally {
-  if (!simular) await gravar("creditos.json", { gastos: jaGasto + cliente.gastos, teto: config.tetoCreditosRodada, chamadas: (await lerJson(arqCreditos, { chamadas: [] })).chamadas.concat(cliente.log.map(({ op, creditos, status, cache }) => ({ op, creditos, status, cache }))) });
+  await salvarCreditos();
 }
 console.log(`${resumo} · créditos nesta etapa: ${cliente.gastos} · total da rodada: ${jaGasto + cliente.gastos}/${config.tetoCreditosRodada}`);

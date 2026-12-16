@@ -20,9 +20,11 @@ test("mediana ignora vazios e zeros", () => {
   assert.equal(mediana([0, null, undefined]), null);
 });
 
-test("custo: filamento + máquina + embalagem", () => {
+test("custo: filamento + máquina + embalagem + peças", () => {
   const c = custoProducao({ gramas: 60, horas: 2.5 }, { filamentoCentavosPorKg: 12000, maquinaCentavosPorHora: 150, embalagemCentavos: 250 });
-  assert.deepEqual(c, { filamento: 720, maquina: 375, embalagem: 250, total: 1345 });
+  assert.deepEqual(c, { filamento: 720, maquina: 375, embalagem: 250, extras: 0, total: 1345 });
+  const comLed = custoProducao({ gramas: 60, horas: 2.5, extrasCentavos: 900 }, { filamentoCentavosPorKg: 12000, maquinaCentavosPorHora: 150, embalagemCentavos: 250 });
+  assert.equal(comLed.total, 2245);
   assert.equal(custoProducao({ gramas: 60 }, config.custos), null);
 });
 

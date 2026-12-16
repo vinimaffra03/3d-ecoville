@@ -7,7 +7,7 @@ Siga o agente `.claude/agents/caca-produtos.md` do começo ao fim, em português
 
 Tema pedido: $ARGUMENTS
 
-- **Sem tema:** é a rodada da semana. Use os termos de descoberta e as sementes do `ferramentas/caca/config.json`.
+- **Sem tema:** é a análise do mês (10 produtos). Use os termos de descoberta e as sementes do `ferramentas/caca/config.json`.
 - **Com tema:** troque os termos de descoberta por 3 a 5 buscas sobre o tema (sem mudar o `config.json`) e monte as ideias só dentro dele. O teto de créditos é o mesmo.
 
 No fim, publique o relatório na mesma URL do Artifact e responda com o link, o top 3, os créditos gastos e o que ficou sem dado.

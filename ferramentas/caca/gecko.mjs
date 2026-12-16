@@ -30,6 +30,8 @@ export function hoje(d = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
 }
 
+export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export function criarCliente({ teto, pasta, simular = false, chave = process.env.GECKOAPI_KEY || "injetada-pelo-proxy", dia = hoje() }) {
   let gastos = 0;
   const log = [];
@@ -58,29 +60,34 @@ export function criarCliente({ teto, pasta, simular = false, chave = process.env
     if (simular) throw new Error(`simulação sem resposta gravada para ${op} ${JSON.stringify(corpo)}`);
     if (gastos + custo > teto) throw new SemCredito(`teto de ${teto} créditos atingido (${gastos} gastos)`);
 
-    const ctrl = new AbortController();
-    const relogio = setTimeout(() => ctrl.abort(), 90_000);
-    let res;
-    try {
-      res = await fetch(URL_EXTRACT, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-        body: JSON.stringify(corpo),
-        signal: ctrl.signal,
-      });
-    } finally {
-      clearTimeout(relogio);
+    // 429 (a loja limitou a GeckoAPI): espera e tenta de novo, até 3 vezes, sem passar do teto
+    let res, json;
+    for (let tentativa = 1; ; tentativa++) {
+      if (gastos + custo > teto) throw new SemCredito(`teto de ${teto} créditos atingido (${gastos} gastos)`);
+      const ctrl = new AbortController();
+      const relogio = setTimeout(() => ctrl.abort(), 90_000);
+      try {
+        res = await fetch(URL_EXTRACT, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
+          body: JSON.stringify(corpo),
+          signal: ctrl.signal,
+        });
+      } finally {
+        clearTimeout(relogio);
+      }
+      // Cobrança: contamos a chamada como gasta mesmo com erro, para nunca passar do teto por engano.
+      gastos += custo;
+      const texto = await res.text();
+      try {
+        json = JSON.parse(texto);
+      } catch {
+        json = { erro: texto.slice(0, 300) };
+      }
+      log.push({ op, corpo, creditos: custo, status: res.status });
+      if (res.status !== 429 || tentativa >= 3) break;
+      await espera(60_000 * tentativa);
     }
-    // Cobrança: contamos a chamada como gasta mesmo com erro, para nunca passar do teto por engano.
-    gastos += custo;
-    const texto = await res.text();
-    let json;
-    try {
-      json = JSON.parse(texto);
-    } catch {
-      json = { erro: texto.slice(0, 300) };
-    }
-    log.push({ op, corpo, creditos: custo, status: res.status });
     if (res.status === 401 || res.status === 403) throw new SemCredito(`GeckoAPI recusou a chave (${res.status}): falta a credencial de api.geckoapi.com.br`);
     if (res.status === 402) throw new SemCredito("a conta da GeckoAPI está sem créditos (402)");
     if (!res.ok) throw new Error(`GeckoAPI ${res.status} em ${op}: ${JSON.stringify(json).slice(0, 300)}`);

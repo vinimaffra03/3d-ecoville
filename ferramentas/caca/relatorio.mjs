@@ -48,6 +48,8 @@ const dataBr = (iso) => {
   const [a, m, d] = String(iso).slice(0, 10).split("-");
   return `${d}/${m}/${a}`;
 };
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesBr = (iso) => `${MESES[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`;
 const link = (url, texto) => (url ? `<a href="${esc(url)}">${esc(texto)}</a>` : esc(texto));
 
 const PARTES = [
@@ -63,13 +65,22 @@ function barra(n) {
 
 function sinais(a) {
   const s = [];
-  if (a.shopee && !a.shopee.erro) s.push(`Shopee: <b>${int(a.shopee.vendidosSoma)}</b> vendidos somados em ${int(a.shopee.anuncios)} anúncios (${link(a.shopee.url, "busca")})`);
+  if (a.shopee && !a.shopee.erro) {
+    const sinal = a.shopee.vendidosSoma ? `<b>${int(a.shopee.vendidosSoma)}</b> vendidos somados` : `<b>${int(a.shopee.avaliacoesSoma)}</b> avaliações somadas`;
+    s.push(`Shopee: ${sinal} em ${int(a.shopee.anuncios)} anúncios (${link(a.shopee.url, "busca")})`);
+  }
   if (a.ml && !a.ml.erro) {
     const av = (a.ml.avaliacoesTop ?? []).reduce((x, y) => x + y, 0);
-    const vend = a.ml.vendidosSoma != null ? `, <b>${int(a.ml.vendidosSoma)}</b> vendidos` : "";
-    s.push(`Mercado Livre: <b>${int(av)}</b> avaliações nos 3 primeiros${vend}; ${int(a.ml.anuncios)} anúncios, ${int(a.ml.concorrentes3d)} de impressão 3D (${link(a.ml.url, "busca")})`);
+    const vend = a.ml.vendidosSoma != null ? `<b>+${int(a.ml.vendidosSoma)}</b> vendidos nos 10 primeiros (faixas do ML), ` : "";
+    const mais = a.ml.maisVendidos ? `, ${int(a.ml.maisVendidos)} com selo "mais vendido"` : "";
+    s.push(`Mercado Livre: ${vend}<b>${int(av)}</b> avaliações nos 2 primeiros; ${int(a.ml.anuncios)} anúncios, ${int(a.ml.concorrentes3d)} de impressão 3D${mais} (${link(a.ml.url, "busca")})`);
   }
-  if (a.amazon && !a.amazon.erro) s.push(`Amazon: <b>${int((a.amazon.avaliacoesTop ?? []).reduce((x, y) => x + y, 0))}</b> avaliações nos 5 primeiros (${link(a.amazon.url, "busca")})`);
+  if (a.amazon && !a.amazon.erro) {
+    const av = (a.amazon.avaliacoesTop ?? []).reduce((x, y) => x + y, 0);
+    s.push(av
+      ? `Amazon: <b>${int(av)}</b> avaliações nos 5 primeiros (${link(a.amazon.url, "busca")})`
+      : `Amazon: ${int(a.amazon.anuncios)} anúncios, preço mediano <b>${reais(a.precos?.amazon)}</b> (a busca não mostra avaliações; ${link(a.amazon.url, "busca")})`);
+  }
   if (a.social?.sinal) s.push(`Instagram/TikTok (qualitativo): ${esc(a.social.sinal)}${(a.social.fontes ?? []).map((u, i) => ` ${link(u, `fonte ${i + 1}`)}`).join("")}`);
   for (const k of ["ml", "shopee", "amazon"]) if (a[k]?.erro) s.push(`<span class="falha">${k === "ml" ? "Mercado Livre" : k === "shopee" ? "Shopee" : "Amazon"}: sem dado (${esc(a[k].erro.slice(0, 120))})</span>`);
   return s.map((x) => `<li>${x}</li>`).join("");
@@ -79,7 +90,7 @@ function margens(a) {
   const linhas = [
     ["Mercado Livre", a.margens.mercadolivre, "Clássico, a conferir"],
     ["Shopee", a.margens.shopee, a.precos.shopee && !a.margens.shopee ? "faixa de taxa não conferida" : "CNPJ, a conferir"],
-    ["Venda direta", a.margens.direta, "site e WhatsApp, sem taxa"],
+    ["Instagram + site", a.margens.direta, "venda direta, sem taxa de marketplace"],
   ];
   return `<div class="scroll"><table><thead><tr><th>Canal</th><th>Preço mediano</th><th>Taxas</th><th>Lucro por peça</th><th>Margem</th></tr></thead><tbody>${linhas
     .map(([nome, m, nota]) => `<tr><td>${nome}<small>${nota}</small></td><td>${reais(m?.preco)}</td><td>${reais(m?.taxa)}</td><td class="${m && m.lucro < 0 ? "neg" : ""}">${reais(m?.lucro)}</td><td>${m ? `${m.pct}%` : "—"}</td></tr>`)
@@ -94,7 +105,7 @@ function cartao(a, i) {
   ${a.porque ? `<p>${esc(a.porque)}</p>` : ""}
   <h4>Por que vende</h4><ul class="sinais">${sinais(a)}</ul>
   <h4>Custo de imprimir (estimado)</h4>
-  <p class="custo">${reais(a.custo?.total)} por peça · ${int(e.gramas)} g de filamento (${reais(a.custo?.filamento)}) + ${String(e.horas ?? "—").replace(".", ",")} h de máquina (${reais(a.custo?.maquina)}) + embalagem (${reais(a.custo?.embalagem)})${e.fonte ? `<small>${esc(e.fonte)}</small>` : ""}</p>
+  <p class="custo">${reais(a.custo?.total)} por peça · ${int(e.gramas)} g de filamento (${reais(a.custo?.filamento)}) + ${String(e.horas ?? "—").replace(".", ",")} h de máquina (${reais(a.custo?.maquina)}) + embalagem (${reais(a.custo?.embalagem)})${a.custo?.extras ? ` + peças (${reais(a.custo.extras)})` : ""}${e.fonte ? `<small>${esc(e.fonte)}</small>` : ""}</p>
   ${margens(a)}
   ${a.riscos ? `<h4>Atenção</h4><p>${esc(a.riscos)}</p>` : ""}
   <h4>Teste sugerido</h4><p>${esc(a.teste ?? "Imprimir um lote de 5, fotografar na mesa e anunciar no Mercado Livre (Clássico) pelo preço mediano; medir visitas e vendas em 14 dias.")}</p>
@@ -103,11 +114,11 @@ function cartao(a, i) {
 
 const primeiro = top[0];
 const titulo = primeiro
-  ? `${primeiro.nome} lidera a semana com nota ${primeiro.nota.total}`
-  : "Nenhuma ideia passou pelos cortes nesta semana";
+  ? `${primeiro.nome} lidera a análise de ${mesBr(dia)} com nota ${primeiro.nota.total}`
+  : `Nenhuma ideia passou pelos cortes em ${mesBr(dia)}`;
 const tx = config.taxas;
 const html = `<title>Caça-produtos 3D</title>
-<meta name="claude:search" content="Relatório semanal da 3D Ecoville com os produtos que valem a pena imprimir em 3D e vender. Ranking com nota, sinais de venda no Mercado Livre, Shopee e Amazon, custo estimado e margem por canal, e a lista do que foi descartado e por quê.">
+<meta name="claude:search" content="Relatório mensal da 3D Ecoville com os produtos que valem a pena imprimir em 3D e vender. Ranking com nota, sinais de venda no Mercado Livre, Shopee e Amazon, custo estimado e margem por canal, e a lista do que foi descartado e por quê.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -158,9 +169,9 @@ a{color:inherit;text-underline-offset:2px}
 @media(max-width:600px){.ranking li{grid-template-columns:minmax(0,1fr) 2.5em}.ranking li .barra{grid-column:1/-1;order:3}table{font-size:13px}}
 </style>
 <section class="band topo"><div class="wrap">
-<p>3D Ecoville · caça-produtos da semana · ${dataBr(dia)}</p>
+<p>3D Ecoville · caça-produtos de ${mesBr(dia)} · ${dataBr(dia)}</p>
 <h1>${esc(titulo)}</h1>
-<p>Produtos que dá para imprimir aqui e que já vendem no Mercado Livre, na Shopee e na Amazon, com custo estimado e margem por canal.</p>
+<p>Os ${top.length || "10"} produtos que dá para imprimir aqui e que já vendem no Mercado Livre e na Shopee, com custo estimado e margem por canal, incluindo a venda direta pelo Instagram e pelo site.</p>
 <div class="numeros"><div><b>${top.length}</b>ideias no ranking</div><div><b>${descartadas.length}</b>descartadas</div><div><b>${int(creditos.gastos)}</b>créditos da GeckoAPI</div></div>
 </div></section>
 <section class="band"><div class="wrap">
@@ -174,7 +185,7 @@ a{color:inherit;text-underline-offset:2px}
 <ul class="descartes">${descartadas.length ? descartadas.map((d) => `<li><b>${esc(d.nome)}</b>: ${esc(d.cortes.join("; "))}</li>`).join("") : "<li>Nenhuma.</li>"}</ul>
 </div></section>
 <section class="band rodape"><div class="wrap">
-<p><b>Como ler.</b> Demanda vem de vendidos na Shopee e avaliações no Mercado Livre e na Amazon (o ML e a Amazon não mostram vendidos pela GeckoAPI; avaliação é só um indício). Instagram e TikTok entram como sinal qualitativo de busca na web. Custo de impressão e gramas são estimativas até a peça ser fatiada de verdade.</p>
+<p><b>Como ler.</b> Demanda vem das faixas de vendidos que o próprio Mercado Livre mostra (“+5 mil vendidos” conta como 5.000, um piso), das avaliações dos 2 primeiros anúncios do ML e das avaliações somadas na Shopee (a Shopee não mostrou vendidos pela GeckoAPI nesta rodada; avaliação é indício, não venda). Instagram e TikTok entram como sinal qualitativo de busca na web. Custo de impressão e gramas são estimativas até a peça ser fatiada de verdade. A coluna “Instagram + site” é o preço mediano do marketplace sem as taxas: serve para comparar, não é um preço observado.</p>
 <p><b>Taxas a conferir.</b> Mercado Livre ${tx.mercadolivre.modalidade} ${tx.mercadolivre.comissaoPct}% (${esc(tx.mercadolivre.comissaoFaixa)}) + ${reais(tx.mercadolivre.custoFixoCentavos)} abaixo de ${reais(tx.mercadolivre.custoFixoAbaixoDeCentavos)}. ${esc(tx.mercadolivre.custoFixoNota)} Shopee ${tx.shopee.conta}: ${tx.shopee.faixas.map((f) => `${f.comissaoPct}% + ${reais(f.fixoCentavos)} até ${reais(f.ateCentavos)}`).join("; ")}. ${esc(tx.shopee.faixasNota)} Fontes de ${dataBr(tx.conferidoEm)}: ${[...tx.mercadolivre.fontes, ...tx.shopee.fontes].map((u, i) => link(u, `[${i + 1}]`)).join(" ")}.</p>
 <p><b>Cortes automáticos.</b> Marca ou personagem licenciado, brinquedo infantil (INMETRO), contato com alimento, peça de segurança, modelo 3D com licença NC, peça maior que a mesa (${config.limites.mesaMm} mm) ou acima de ${config.limites.horasMax} h, margem abaixo de ${config.limites.margemMinPct}% ou lucro abaixo de ${reais(config.limites.lucroMinCentavos)} por peça.</p>
 </div></section>`;

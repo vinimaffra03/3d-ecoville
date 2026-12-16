@@ -13,7 +13,9 @@ export function custoProducao(est, custos) {
   const filamento = Math.round((est.gramas / 1000) * custos.filamentoCentavosPorKg);
   const maquina = Math.round(est.horas * custos.maquinaCentavosPorHora);
   const embalagem = custos.embalagemCentavos ?? 0;
-  return { filamento, maquina, embalagem, total: filamento + maquina + embalagem };
+  // peças que não são filamento (LED, ímã, argola de chaveiro…), estimadas pelo agente com fonte
+  const extras = Number.isFinite(est.extrasCentavos) ? est.extrasCentavos : 0;
+  return { filamento, maquina, embalagem, extras, total: filamento + maquina + embalagem + extras };
 }
 
 export function taxaMercadoLivre(preco, t) {
@@ -75,12 +77,18 @@ const log10 = (n) => Math.log10(1 + Math.max(0, n ?? 0));
 
 /** Nota de 0 a 100: demanda (40) + margem (30) + concorrência (15) + encaixe (15). */
 export function nota(ideia, melhorMargemPct, config) {
+  // Shopee: vendidos quando vierem; sem eles, as avaliações somadas da busca
   const vendidosShopee = ideia.shopee?.vendidosSoma ?? 0;
-  const avaliacoesMl = (ideia.ml?.avaliacoesTop ?? []).reduce((s, n) => s + (n ?? 0), 0) + (ideia.ml?.vendidosSoma ?? 0);
+  const avaliacoesShopee = ideia.shopee?.avaliacoesSoma ?? 0;
+  const sinalShopee = vendidosShopee > 0 ? limitar(4.5 * log10(vendidosShopee), 20) : limitar(5 * log10(avaliacoesShopee), 20);
+  // ML: faixas "+N vendidos" da busca quando vierem; sem elas, o nº de avaliações dos anúncios abertos
+  const vendidosMl = ideia.ml?.vendidosSoma ?? 0;
+  const avaliacoesMl = (ideia.ml?.avaliacoesTop ?? []).reduce((s, n) => s + (n ?? 0), 0);
   const avaliacoesAmz = (ideia.amazon?.avaliacoesTop ?? []).reduce((s, n) => s + (n ?? 0), 0);
-  const canais = [vendidosShopee, avaliacoesMl, avaliacoesAmz].filter((n) => n > 0).length;
+  const sinalMl = vendidosMl > 0 ? limitar(4.5 * log10(vendidosMl), 20) : limitar(6 * log10(avaliacoesMl), 20);
+  const canais = [vendidosShopee + avaliacoesShopee, vendidosMl + avaliacoesMl, avaliacoesAmz].filter((n) => n > 0).length;
   const demanda = limitar(
-    limitar(7 * log10(vendidosShopee), 20) + limitar(8 * log10(avaliacoesMl), 20) + limitar(3 * log10(avaliacoesAmz), 5) + (canais >= 2 ? 5 : 0),
+    sinalShopee + sinalMl + limitar(3 * log10(avaliacoesAmz), 5) + (canais >= 2 ? 5 : 0),
     40,
   );
 
