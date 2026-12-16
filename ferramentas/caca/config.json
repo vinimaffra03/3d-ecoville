@@ -1,0 +1,74 @@
+{
+  "_nota": "Configuração do caça-produtos. Custos em centavos. Taxas conferidas na web na data indicada: as fontes são blogs que divergem, então o relatório marca a margem de marketplace como 'a conferir' até o dono confirmar na calculadora oficial do ML e na Central do Vendedor da Shopee.",
+  "tetoCreditosRodada": 300,
+  "maxIdeias": 15,
+  "topRelatorio": 10,
+  "artifactUrl": null,
+  "custos": {
+    "filamentoCentavosPorKg": 12000,
+    "filamentoFonte": "padrão (PLA ~R$ 120/kg); a rodada troca pelo custo do estoque do painel quando houver",
+    "maquinaCentavosPorHora": 150,
+    "maquinaFonte": "estimativa: energia + desgaste de uma impressora de mesa",
+    "embalagemCentavos": 250
+  },
+  "limites": {
+    "mesaMm": 256,
+    "horasMax": 6,
+    "margemMinPct": 40,
+    "lucroMinCentavos": 1000
+  },
+  "taxas": {
+    "conferidoEm": "2026-12-16",
+    "mercadolivre": {
+      "modalidade": "Clássico",
+      "comissaoPct": 12,
+      "comissaoFaixa": "10% a 14% conforme a categoria (Premium: 15% a 19%)",
+      "custoFixoAbaixoDeCentavos": 7900,
+      "custoFixoCentavos": 775,
+      "custoFixoNota": "Desde mar/2026 varia com peso, medidas e modalidade de envio; R$ 7,75 é o maior valor citado (Flex). Conferir na calculadora do ML.",
+      "fontes": [
+        "https://blog.bling.com.br/taxas-mercado-livre/",
+        "https://jaguarsheet.com/pt/blog/costo-fijo-mercado-livre",
+        "https://www.ruacep.com.br/guias/ecommerce/comissao-marketplace-ml-amazon-shopee-magalu-2026/"
+      ]
+    },
+    "shopee": {
+      "conta": "CNPJ",
+      "faixas": [
+        { "ateCentavos": 7999, "comissaoPct": 20, "fixoCentavos": 450 },
+        { "ateCentavos": 9999, "comissaoPct": 14, "fixoCentavos": 1600 }
+      ],
+      "faixasNota": "Acima de R$ 99,99 a tabela não foi confirmada: a margem na Shopee fica em branco.",
+      "fontes": [
+        "https://centraldovarejo.com.br/como-vender-na-shopee-em-2026-e-quanto-custa-por-venda/",
+        "https://viniensina.com.br/taxa-da-shopee/"
+      ]
+    }
+  },
+  "descoberta": {
+    "termos": ["impressão 3d", "impresso em 3d", "feito em impressora 3d", "pla impressão 3d decoração", "impressão 3d personalizado"]
+  },
+  "sementes": [
+    "porta medalhas",
+    "organizador de mesa",
+    "suporte headset",
+    "suporte controle videogame",
+    "suporte celular mesa",
+    "vaso decorativo",
+    "luminária",
+    "chaveiro personalizado",
+    "topo de bolo personalizado",
+    "brinde corporativo personalizado",
+    "suporte alexa echo dot",
+    "organizador de cabos",
+    "porta canetas",
+    "suporte parede ferramentas",
+    "placa nome personalizada"
+  ],
+  "cortes": {
+    "licenciado": ["disney", "marvel", "pokemon", "pokémon", "harry potter", "star wars", "nintendo", "mario", "flamengo", "corinthians", "palmeiras", "são paulo fc", "santos fc", "grêmio", "internacional", "athletico", "coritiba", "barbie", "hello kitty", "naruto", "dragon ball", "stitch", "batman", "homem aranha", "spider"],
+    "brinquedo": ["brinquedo", "infantil", "boneco articulado", "para crianças", "fidget"],
+    "alimento": ["cortador de biscoito", "forminha", "copo", "caneca", "prato", "talher", "carimbo de biscoito", "molde de chocolate"],
+    "seguranca": ["capacete", "epi", "freio", "airbag", "cadeirinha", "trava de segurança", "arma", "pistola"]
+  }
+}
